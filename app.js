@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v49';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v50';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -64,8 +64,8 @@ const fmt=n=>(Math.round(n*100)/100).toFixed(2);
   function upd(){upd0();fit()}
   function upd0(){const n=window.__net;if(!n){bar.hidden=true;return}
     const p=n.pending|0;
-    if(n.offline){bar.className='netbar off';bar.textContent='Offline mode. Will update the tally when online.'+(p?` (${p} waiting)`:'');bar.hidden=false}
-    else if(p){bar.className='netbar sync';bar.textContent=`Back online. Updating the tally… (${p})`;bar.hidden=false}
+    if(n.offline){bar.className='netbar off';bar.textContent='Offline mode. Will update the tally when online.';bar.hidden=false}
+    else if(p){bar.className='netbar sync';bar.textContent='Back online. Updating the tally…';bar.hidden=false}
     else bar.hidden=true}
   window.addEventListener('writefail',e=>{const c=String((e.detail&&e.detail.code)||'');toast(c==='permission-denied'?'Not saved. Sign out, then sign in again with your current password.':'A change was not saved: '+explainErr(e.detail))});
   window.addEventListener('netchange',upd);
