@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v45';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v47';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -59,7 +59,7 @@ const r2=n=>Math.round(n*100)/100;
 const fmt=n=>(Math.round(n*100)/100).toFixed(2);
 (function(){
   const bar=document.createElement('div');bar.id='netbar';bar.className='netbar';bar.hidden=true;bar.setAttribute('role','status');window.__placeNet=()=>{const bb=$app.querySelector('.bar');if(bb)bb.after(bar);else $app.prepend(bar)};document.body.insertBefore(bar,document.body.firstChild);
-  const fit=()=>document.documentElement.style.setProperty('--nb','0px');
+  const fit=()=>document.documentElement.style.setProperty('--nb',(!bar.hidden&&bar.classList.contains('off'))?bar.offsetHeight+'px':'0px');
   window.addEventListener('resize',fit);
   function upd(){upd0();fit()}
   function upd0(){const n=window.__net;if(!n){bar.hidden=true;return}
