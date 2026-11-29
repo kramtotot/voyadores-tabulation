@@ -162,10 +162,9 @@ body.in::before{display:none}
 .modal ol{padding-left:20px;margin:8px 0 14px}.modal li{margin:6px 0}
 .appfoot{text-align:center;font-size:12px;color:var(--muted);margin:32px 0 0;padding:10px 0}
 .appfoot.loginfoot{position:relative;z-index:1;margin:14px 0 0;color:#d9ccf5;padding:10px}
-.netbar{position:sticky;top:var(--barh,64px);z-index:4;margin:-18px -16px 18px;padding:10px 16px;font-size:14px;font-weight:600;text-align:center}
-#app>.netbar.off:first-child{margin-top:0}
+.netbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:92vw;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:45;animation:pop .25s ease-out}
 .netbar.off{background:#f04125;color:#fff}
-.netbar.sync{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:92vw;border-radius:999px;padding:10px 20px;background:#ffc90e;color:#2a1d00;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:45;animation:pop .25s ease-out}
+.netbar.sync{background:#ffc90e;color:#2a1d00}
 @keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}}
 .shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}
 .side{position:sticky;top:calc(96px + var(--nb,0px));display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}
