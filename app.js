@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v48';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v49';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -58,7 +58,7 @@ if(!device){device='d'+Math.random().toString(36).slice(2,10)+Date.now().toStrin
 const r2=n=>Math.round(n*100)/100;
 const fmt=n=>(Math.round(n*100)/100).toFixed(2);
 (function(){
-  const bar=document.createElement('div');bar.id='netbar';bar.className='netbar';bar.hidden=true;bar.setAttribute('role','status');window.__placeNet=()=>{const bb=$app.querySelector('.bar');if(bb)bb.after(bar);else $app.prepend(bar)};document.body.insertBefore(bar,document.body.firstChild);
+  const bar=document.createElement('div');bar.id='netbar';bar.className='netbar';bar.hidden=true;bar.setAttribute('role','status');window.__placeNet=()=>{};document.body.appendChild(bar);if(!window.__net)window.__net={offline:typeof navigator!=='undefined'&&navigator.onLine===false,pending:0,had:false};
   const fit=()=>document.documentElement.style.setProperty('--nb','0px');
   window.addEventListener('resize',fit);
   function upd(){upd0();fit()}
@@ -69,6 +69,7 @@ const fmt=n=>(Math.round(n*100)/100).toFixed(2);
     else bar.hidden=true}
   window.addEventListener('writefail',e=>{const c=String((e.detail&&e.detail.code)||'');toast(c==='permission-denied'?'Not saved. Sign out, then sign in again with your current password.':'A change was not saved: '+explainErr(e.detail))});
   window.addEventListener('netchange',upd);
+  window.__netUpd=upd;upd();
   window.addEventListener('synced',()=>{upd();toast('Back online. Tally updated.')});
 })();
 /* ---------- install app + update prompt ---------- */
@@ -907,10 +908,20 @@ async function firebaseDb(){
   const auth=firebase.auth(),fs=firebase.firestore();
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){console.warn('offline storage unavailable',e&&e.code)}
   /* offline banner: offline = browser says so; pending = writes not yet confirmed by the server */
-  const net=window.__net={offline:typeof navigator!=='undefined'&&navigator.onLine===false,pending:0,had:false};
+  const net=window.__net=window.__net||{offline:typeof navigator!=='undefined'&&navigator.onLine===false,pending:0,had:false};
+  net.offline=navigator.onLine===false||net.offline;
   const evt=n=>window.dispatchEvent(new Event(n));
-  window.addEventListener('online',()=>{net.offline=false;evt('netchange')});
+  /* a phone can say "online" while the wifi has no internet, so also ask Google's servers every few seconds */
+  async function probe(){
+    let ok=navigator.onLine!==false;
+    if(ok){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);await fetch('https://firestore.googleapis.com/?_='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ac.signal});clearTimeout(t)}catch(e){ok=false}}
+    if(net.offline===!ok)return;
+    if(!ok)net.had=net.had||net.pending>0;
+    net.offline=!ok;evt('netchange');
+    if(ok&&!net.pending&&net.had){net.had=false;evt('synced')}}
+  window.addEventListener('online',()=>{probe()});
   window.addEventListener('offline',()=>{net.offline=true;evt('netchange')});
+  setInterval(probe,8000);setTimeout(probe,1500);evt('netchange');
   function track(p){
     net.pending++;if(net.offline)net.had=true;evt('netchange');
     p.then(()=>{net.pending--;evt('netchange');if(!net.pending&&net.had){net.had=false;evt('synced')}},
