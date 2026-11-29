@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v47';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v48';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -59,12 +59,12 @@ const r2=n=>Math.round(n*100)/100;
 const fmt=n=>(Math.round(n*100)/100).toFixed(2);
 (function(){
   const bar=document.createElement('div');bar.id='netbar';bar.className='netbar';bar.hidden=true;bar.setAttribute('role','status');window.__placeNet=()=>{const bb=$app.querySelector('.bar');if(bb)bb.after(bar);else $app.prepend(bar)};document.body.insertBefore(bar,document.body.firstChild);
-  const fit=()=>document.documentElement.style.setProperty('--nb',(!bar.hidden&&bar.classList.contains('off'))?bar.offsetHeight+'px':'0px');
+  const fit=()=>document.documentElement.style.setProperty('--nb','0px');
   window.addEventListener('resize',fit);
   function upd(){upd0();fit()}
   function upd0(){const n=window.__net;if(!n){bar.hidden=true;return}
     const p=n.pending|0;
-    if(n.offline){bar.className='netbar off';bar.textContent='Offline mode. Your scores are saved on this device and will update the tally when you are back online.'+(p?` (${p} change${p>1?'s':''} waiting)`:'');bar.hidden=false}
+    if(n.offline){bar.className='netbar off';bar.textContent='Offline mode. Will update the tally when online.'+(p?` (${p} waiting)`:'');bar.hidden=false}
     else if(p){bar.className='netbar sync';bar.textContent=`Back online. Updating the tally… (${p})`;bar.hidden=false}
     else bar.hidden=true}
   window.addEventListener('writefail',e=>{const c=String((e.detail&&e.detail.code)||'');toast(c==='permission-denied'?'Not saved. Sign out, then sign in again with your current password.':'A change was not saved: '+explainErr(e.detail))});
