@@ -249,3 +249,7 @@ body:not(.in){padding-bottom:0}
 /* logo: embossed, black shadow in light mode, white glow in dark mode */
 :root:not([data-theme="dark"]) .lg svg{filter:drop-shadow(-1.5px -1.5px 1px rgba(255,255,255,.85)) drop-shadow(2px 3px 2.5px rgba(0,0,0,.5)) drop-shadow(0 6px 8px rgba(0,0,0,.28))}
 :root[data-theme="dark"] .lg svg{filter:drop-shadow(-1.5px -1.5px 1px rgba(255,255,255,.55)) drop-shadow(2px 3px 2px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(255,255,255,.4))}
+
+/* top banner spans the whole screen width */
+body{overflow-x:clip}
+.bar{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc((100vw - 1180px)/2))}
