@@ -18,7 +18,7 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;padding-inline:16px;padding-block:0 48px}
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin-inline:auto}
+.wrap{max-width:1800px;margin-inline:auto}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 11px;margin:0 -16px 18px;border-bottom:5px solid;border-image:linear-gradient(90deg,#5ac8c8 0 25%,#ffc90e 25% 50%,#f04125 50% 75%,#a98bf0 75%) 1}
 .bar .hint{color:#d9ccf5}
 .bar .chip,.bar .btn{color:var(--ink)}
@@ -252,7 +252,7 @@ body:not(.in){padding-bottom:0}
 
 /* top banner spans the whole screen width */
 body{overflow-x:clip}
-.bar{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc((100vw - 1180px)/2))}
+.bar{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc((100vw - 1800px)/2))}
 /* glass tabs with a bounce on hover */
 .tab{border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 62%,transparent),color-mix(in srgb,var(--surface2) 38%,transparent));-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);border-radius:14px;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08),0 3px 10px rgba(20,8,50,.22)}
 .tab[aria-selected="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--navy) 78%,#fff),var(--navy));border-color:rgba(255,255,255,.45);color:var(--navy-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.18),0 4px 12px rgba(20,8,50,.3)}
@@ -288,3 +288,15 @@ body.in .panel,body.in .side{border:1.5px solid #a855f7;box-shadow:0 0 6px rgba(
 /* outlined tab strips, matching the side menu */
 .tabs{border:1.5px solid #a855f7;border-radius:16px;padding:8px 10px;box-shadow:0 0 6px rgba(168,85,247,.28)}
 :root[data-theme="dark"] .tabs{border-color:#b66bff;box-shadow:0 0 12px rgba(168,85,247,.55),inset 0 0 10px rgba(168,85,247,.16)}
+
+/* extra embossed shapes behind the content and the side menu */
+.loginbg .s10{width:20vmin;height:20vmin;border-radius:50%;border:5vmin solid #5ac8c8;left:2vmin;top:50vh}
+.loginbg .s11{width:28vmin;height:12vmin;border-radius:12vmin;background:#fecd05;left:-7vmin;top:27vh;transform:rotate(-24deg)}
+.loginbg .s12{width:8vmin;height:8vmin;border-radius:50%;background:#f04125;left:10vmin;top:82vh}
+.loginbg .s13{width:46vmin;height:46vmin;border-radius:50%;border:7vmin solid #53388f;left:36vw;top:38vh}
+.loginbg .s14{width:18vmin;height:18vmin;border-radius:5vmin;background:#5ac8c8;left:58vw;top:10vh;transform:rotate(18deg)}
+.loginbg .s15{width:24vmin;height:12vmin;border-radius:0 0 24vmin 24vmin;background:#f04125;left:20vw;top:60vh;transform:rotate(-8deg)}
+.loginbg .s10,.loginbg .s13{box-shadow:inset 4px 5px 8px rgba(0,0,0,.35),inset -4px -5px 8px rgba(255,255,255,.3)}
+.loginbg .s10::after,.loginbg .s13::after{display:none}
+/* boxes are lightly see-through so the shapes show behind them */
+body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
