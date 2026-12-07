@@ -283,3 +283,5 @@ body.in .panel,body.in .side{border:1.5px solid #a855f7;box-shadow:0 0 6px rgba(
 :root[data-theme="dark"] .tab[aria-selected="true"]{background:#38bdf8;color:#0f172a;border-color:#7dd3fc;text-shadow:none;box-shadow:0 0 22px rgba(56,189,248,.85),inset 0 0 8px rgba(255,255,255,.4),inset 1px 1px 2px rgba(255,255,255,.5)}
 :root[data-theme="dark"] .tabs.sub .tab[aria-selected="true"]{background:#ffc90e;color:#2a1d00;border-color:#ffe36a;box-shadow:0 0 22px rgba(255,201,14,.85),inset 0 0 8px rgba(255,255,255,.45),inset 1px 1px 2px rgba(255,255,255,.6)}
 :root[data-theme="dark"] .tabs.sub .tab[aria-selected="true"]:hover{background:#ffc90e;box-shadow:0 0 30px #ffc90e,inset 0 0 6px rgba(255,255,255,.4)}
+/* sticky tab strip hides what scrolls under it */
+.tabs{background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
