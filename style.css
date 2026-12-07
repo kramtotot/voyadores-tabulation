@@ -230,3 +230,19 @@ body.in::before{display:none}
 :root:not([data-theme="dark"]) .loginbg.appbg i{filter:drop-shadow(5px 7px 8px rgba(40,20,90,.3))}
 
 .login #loginForm{gap:10px}.login .field{gap:3px}.login .field input{padding:7px 10px}.login .btn.pri{padding:8px 14px}.login .hint{margin-top:10px}
+/* login page follows the Light / Dark switch */
+:root:not([data-theme="dark"]) .loginbg:not(.appbg){background:#ffffff}
+:root:not([data-theme="dark"]) .inacap{color:#432a7a;text-shadow:2px 2px 0 #ffc90e}
+:root:not([data-theme="dark"]) .taphint,:root:not([data-theme="dark"]) .appfoot.loginfoot{color:var(--muted)}
+:root[data-theme="dark"] .login .panel{--surface:#25184a;--surface2:#2e1f5c;--ink:#f1ecfb;--muted:#b9aed7;--line:#443379;--navy:#b49cf5;--navy-ink:#1a1033;background:#25184a;color:var(--ink)}
+:root[data-theme="dark"] .login h1 .w1{color:#b49cf5}
+:root[data-theme="dark"] .login h1 .w3{color:#5ac8c8}
+:root[data-theme="dark"] .login .field input{background:#1a1033;color:var(--ink)}
+/* no visible scrollbar on the login page (it still scrolls on short screens) */
+html:has(body:not(.in)){scrollbar-width:none}
+html:has(body:not(.in))::-webkit-scrollbar{display:none}
+body:not(.in){padding-bottom:0}
+
+.logintools{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.logintools .btn{white-space:nowrap}
+.logintools .btn[data-act=install]{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
