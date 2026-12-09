@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v82';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v85';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -242,6 +242,16 @@ function sideTabs(){
     st.remove()});
 }
 
+/* download icon: lives in the sidebar beside the selected title (left side), only for the selected one */
+function placeDl(){
+  const h=window.__dl;if(!h)return;
+  let tg=document.querySelector('#app .side2>button[aria-current="page"]:not(.vsub)');
+  if(!tg)tg=document.querySelector('#app .side:not(.side2) button[data-v="summary"][aria-current="page"]');
+  if(!tg)return;
+  const row=document.createElement('div');row.className='sidrow';
+  tg.before(row);row.insertAdjacentHTML('beforeend',h);row.appendChild(tg);
+}
+
 function render(){
   if(!db){$app.innerHTML='';return}
   document.body.classList.toggle('in',!!S.session);
@@ -252,7 +262,7 @@ function render(){
   const ev=S.cfg?S.cfg.event:'Street and Pilgrims Dance Competition';
   $app.innerHTML=`<div class="loginbg appbg" aria-hidden="true"><i class="s7"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s8"></i><i class="s9"></i><i class="s10"></i><i class="s11"></i><i class="s12"></i><i class="s13"></i><i class="s14"></i><i class="s15"></i></div><div class="bar"><div class="brand"><b>Voyadores Festival Tabulation</b><span>${esc(ev)}</span></div>
     <span class="chip"><i></i>${esc(who)}</span><span class="hint" id="savedAt"></span>
-    ${exportBtns(s)}${themeBtn()}
+    ${(window.__dl=exportBtns(s),'')}${themeBtn()}
     <button class="btn" data-act="logout">Sign out</button></div>
     ${hdrHtml('print-only hdrimgs')}
     <div class="print-only print-head"><b>${esc(ev)}</b><div>${esc(viewTitle())}</div>${me&&me.fullName?`<div>Judge: ${esc(me.fullName)}</div>`:''}<div>Printed ${esc(new Date().toLocaleString())}</div></div>
@@ -261,7 +271,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -274,7 +284,7 @@ function dlLabel(s){
 function exportBtns(s){
   if(S.mode==='claude')return'';
   const all=(s.role==='judge'&&(S.cat==='final'?(!!S.fall||!!S.fcall):!!S.call))||((S.atab==='elem'||S.atab==='hs')&&!!S.aall)||(S.atab==='jsheet'&&!!S.jall);
-  const one=`<button class="btn" data-act="download" data-v="${all?'all':'one'}">${esc(dlLabel(s))}</button>`;
+  const one=`<button class="dlicon" data-act="download" data-v="${all?'all':'one'}" title="${esc(dlLabel(s))}" aria-label="${esc(dlLabel(s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dla" d="M12 4v10M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button>`;
   if(s.role==='judge')return one;
   if((['elem','hs','jsheet'].includes(S.atab)&&S.cfg)||(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear]))return one;
   return''}

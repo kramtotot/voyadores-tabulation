@@ -436,3 +436,27 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* v82: sub-tab (View) buttons in the 2nd sidebar highlight as yellow frost */
 .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,201,14,.45)),color-mix(in srgb,#ffc90e 30%,transparent)!important;color:#5a3d00!important;border:1px solid rgba(230,170,0,.6);border-left:4px solid #ffc90e!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 14px rgba(230,170,0,.32)}
 :root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,201,14,.4))!important;color:#fff8d6!important;border-color:#ffe36a;border-left-color:#ffe36a!important;text-shadow:0 0 6px rgba(255,226,106,.8);box-shadow:0 0 14px rgba(255,201,14,.7),0 0 26px rgba(255,201,14,.3),inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 10px rgba(255,201,14,.25)}
+
+/* v83: sub-tab highlight = pure frost, no yellow outline */
+.side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,236,160,.5))!important;color:#4a3300!important;border:1px solid rgba(255,255,255,.85)!important;border-left:1px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(120,90,0,.18)!important}
+:root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,236,160,.16))!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-left:1px solid rgba(255,255,255,.28)!important;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.25)!important}
+
+/* v84: animated download icon beside the selected sidebar title */
+.sidrow{display:flex;align-items:center;gap:6px}
+.sidrow>button:not(.dlicon){flex:1;min-width:0}
+.dlicon{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--navy) 45%,transparent);background:linear-gradient(180deg,rgba(255,255,255,.7),color-mix(in srgb,var(--navy) 12%,transparent));color:var(--navy);cursor:pointer;padding:0;animation:dlin .4s cubic-bezier(.3,1.5,.5,1) both;box-shadow:0 3px 10px rgba(40,20,90,.2)}
+.dlicon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dlicon .dla{animation:dlbob 1.3s ease-in-out infinite}
+.dlicon:hover{transform:translateY(-2px)}
+@keyframes dlin{from{opacity:0;transform:scale(.3) translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes dlbob{0%,100%{transform:translateY(-2px);opacity:.75}50%{transform:translateY(2.5px);opacity:1}}
+:root[data-theme="dark"] .dlicon{color:#7dd3fc;border-color:#7dd3fc;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(56,189,248,.18));box-shadow:0 0 12px rgba(56,189,248,.7),inset 0 0 8px rgba(56,189,248,.25)}
+@media (max-width:900px){.sidrow{flex:none}.sidrow>button:not(.dlicon){flex:none}.dlicon{width:32px;height:32px}}
+@media print{.dlicon{display:none}}
+@media (prefers-reduced-motion:reduce){.dlicon .dla{animation:none}}
+
+/* v85: keep the icon a small round button inside the sidebar */
+.side .sidrow>.dlicon,.side2 .sidrow>.dlicon{width:36px!important;height:36px!important;flex:none!important;padding:0!important;border-radius:50%!important;border:1px solid color-mix(in srgb,var(--navy) 45%,transparent)!important;border-left-width:1px!important;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.7),color-mix(in srgb,var(--navy) 12%,transparent))!important;color:var(--navy)!important}
+:root[data-theme="dark"] .side .sidrow>.dlicon{color:#7dd3fc!important;border-color:#7dd3fc!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(56,189,248,.18))!important}
+.side .sidrow>button:not(.dlicon){width:auto!important}
+@media (max-width:900px){.side .sidrow>.dlicon,.side2 .sidrow>.dlicon{width:32px!important;height:32px!important}}
