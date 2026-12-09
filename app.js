@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v66';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v67';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -197,6 +197,35 @@ function softRender(){
   busy=false;render()}
 document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(busy&&!(a&&/^(INPUT|SELECT)$/.test(a.tagName)&&$app.contains(a))){busy=false;render()}},60)});
 
+
+/* liquid tab blob: the selected tab separates from the others; moving it stretches like water, then settles */
+window.__liq=window.__liq||{};
+function liqPlace(anim){
+  document.querySelectorAll('#app .tabs').forEach((bar,i)=>{
+    const sel=bar.querySelector('.tab[aria-selected="true"]');
+    bar.classList.add('liq');
+    let bl=bar.querySelector('.liqblob');
+    if(!sel){if(bl)bl.remove();return}
+    if(!bl){bl=document.createElement('i');bl.className='liqblob';bar.insertBefore(bl,bar.firstChild)}
+    const key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
+    const g={l:sel.offsetLeft,t:sel.offsetTop,w:sel.offsetWidth,h:sel.offsetHeight};
+    const old=window.__liq[key];window.__liq[key]=g;
+    const set=o=>{bl.style.left=o.l+'px';bl.style.top=o.t+'px';bl.style.width=o.w+'px';bl.style.height=o.h+'px'};
+    set(g);
+    if(anim&&old&&old.t===g.t&&old.l!==g.l&&bl.animate){
+      const l=Math.min(old.l,g.l),r=Math.max(old.l+old.w,g.l+g.w);
+      const px=o=>({left:o.l+'px',top:o.t+'px',width:o.w+'px',height:o.h+'px'});
+      bl.animate([
+        {...px(old),borderRadius:'999px'},
+        {left:l+'px',top:(g.t+2)+'px',width:(r-l)+'px',height:(g.h-4)+'px',borderRadius:'999px',offset:.45},
+        {...px(g),borderRadius:'999px'}
+      ],{duration:560,easing:'cubic-bezier(.45,.05,.2,1)'});
+    }
+  });
+}
+window.addEventListener('resize',()=>liqPlace(false));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>liqPlace(false));
+
 function render(){
   if(!db){$app.innerHTML='';return}
   document.body.classList.toggle('in',!!S.session);
@@ -216,7 +245,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  fitPins();if(window.__placeNet)window.__placeNet();
+  fitPins();liqPlace(true);if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});

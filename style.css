@@ -308,3 +308,21 @@ body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,tra
 :root[data-theme="dark"] .tab[aria-selected="true"]{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(56,189,248,.55));color:#fff;border-color:#7dd3fc;text-shadow:0 0 8px rgba(125,211,252,.9);box-shadow:0 0 20px rgba(56,189,248,.85),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 10px rgba(56,189,248,.35)}
 :root[data-theme="dark"] .tabs.sub .tab[aria-selected="true"]{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,201,14,.62));color:#fff8d6;border-color:#ffe36a;text-shadow:0 0 8px rgba(255,226,106,.9);box-shadow:0 0 20px rgba(255,201,14,.8),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 10px rgba(255,201,14,.35)}
 :root[data-theme="dark"] .tabs.sub .tab[aria-selected="true"]:hover{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,201,14,.72));box-shadow:0 0 28px rgba(255,201,14,.95),inset 0 1px 0 rgba(255,255,255,.6)}
+
+/* liquid navigation: the picked tab separates from the rest as one glass blob; the others merge into the bar */
+.tabs.liq{position:sticky;gap:0;align-items:center}
+.tabs.liq .tab{position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:999px;transition:transform .18s ease,color .25s ease}
+.tabs.liq .tab:not([aria-selected="true"]):hover{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;transform:translateY(-2px)}
+.tabs.liq .tab[aria-selected="true"]{margin:0 10px;color:#fff!important;text-shadow:none;transform:none}
+.tabs.liq.sub .tab[aria-selected="true"]{color:#2a1d00!important}
+.liqblob{position:absolute;z-index:0;pointer-events:none;border-radius:999px;left:0;top:0;width:0;height:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--navy) 88%,transparent);
+ border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(60,30,130,.35)}
+.tabs.sub .liqblob{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--gold) 92%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 16px rgba(160,110,0,.35)}
+:root[data-theme="dark"] .tabs.liq .tab{color:#7dd3fc;text-shadow:0 0 6px rgba(56,189,248,.6)}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]{color:#fff!important;text-shadow:0 0 8px rgba(125,211,252,.9)}
+:root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#fff8d6!important;text-shadow:0 0 8px rgba(255,226,106,.9)}
+:root[data-theme="dark"] .tabs.liq .tab:not([aria-selected="true"]):hover{background:rgba(56,189,248,.16)!important;color:#fff}
+:root[data-theme="dark"] .liqblob{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(56,189,248,.5));border:1.5px solid #7dd3fc;box-shadow:0 0 22px rgba(56,189,248,.9),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 10px rgba(56,189,248,.35)}
+:root[data-theme="dark"] .tabs.sub .liqblob{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,201,14,.62));border-color:#ffe36a;box-shadow:0 0 22px rgba(255,201,14,.85),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 10px rgba(255,201,14,.35)}
+@media print{.liqblob{display:none}}
