@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v85';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v87';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -245,11 +245,11 @@ function sideTabs(){
 /* download icon: lives in the sidebar beside the selected title (left side), only for the selected one */
 function placeDl(){
   const h=window.__dl;if(!h)return;
-  let tg=document.querySelector('#app .side2>button[aria-current="page"]:not(.vsub)');
-  if(!tg)tg=document.querySelector('#app .side:not(.side2) button[data-v="summary"][aria-current="page"]');
-  if(!tg)return;
-  const row=document.createElement('div');row.className='sidrow';
-  tg.before(row);row.insertAdjacentHTML('beforeend',h);row.appendChild(tg);
+  const wrap=(tg,html)=>{if(!tg||!html)return;const row=document.createElement('div');row.className='sidrow';tg.before(row);row.insertAdjacentHTML('beforeend',html);row.appendChild(tg)};
+  const q=s=>document.querySelector('#app '+s);
+  if(h.cat)wrap(q('.side2>button[aria-current="page"]:not(.vsub)')||q('.side:not(.side2) button[data-v="summary"][aria-current="page"]'),h.cat);
+  if(h.sub)wrap(q('.side2 button.vsub[aria-current="page"][data-act="sub"],.side2 button.vsub[aria-current="page"][data-act="asub"],.side2 button.vsub[aria-current="page"][data-act="jsd"]'),h.sub);
+  if(h.fin)wrap(q('.side2 button.vsub[aria-current="page"][data-act="fsub"]')||q('.side2 button.vsub[aria-current="page"][data-act="fcat"]'),h.fin);
 }
 
 function render(){
@@ -262,7 +262,7 @@ function render(){
   const ev=S.cfg?S.cfg.event:'Street and Pilgrims Dance Competition';
   $app.innerHTML=`<div class="loginbg appbg" aria-hidden="true"><i class="s7"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s8"></i><i class="s9"></i><i class="s10"></i><i class="s11"></i><i class="s12"></i><i class="s13"></i><i class="s14"></i><i class="s15"></i></div><div class="bar"><div class="brand"><b>Voyadores Festival Tabulation</b><span>${esc(ev)}</span></div>
     <span class="chip"><i></i>${esc(who)}</span><span class="hint" id="savedAt"></span>
-    ${(window.__dl=exportBtns(s),'')}${themeBtn()}
+    ${(window.__dl=dlInfo(s),'')}${themeBtn()}
     <button class="btn" data-act="logout">Sign out</button></div>
     ${hdrHtml('print-only hdrimgs')}
     <div class="print-only print-head"><b>${esc(ev)}</b><div>${esc(viewTitle())}</div>${me&&me.fullName?`<div>Judge: ${esc(me.fullName)}</div>`:''}<div>Printed ${esc(new Date().toLocaleString())}</div></div>
@@ -281,13 +281,21 @@ function dlLabel(s){
   if(S.atab==='jsheet')return S.jall?`Download ${catName(S.jsc)} Category Judges Score Sheets`:`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`;
   if(S.atab==='summary')return'Download Summary';
   return'Download'}
-function exportBtns(s){
-  if(S.mode==='claude')return'';
-  const all=(s.role==='judge'&&(S.cat==='final'?(!!S.fall||!!S.fcall):!!S.call))||((S.atab==='elem'||S.atab==='hs')&&!!S.aall)||(S.atab==='jsheet'&&!!S.jall);
-  const one=`<button class="dlicon" data-act="download" data-v="${all?'all':'one'}" title="${esc(dlLabel(s))}" aria-label="${esc(dlLabel(s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dla" d="M12 4v10M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button>`;
-  if(s.role==='judge')return one;
-  if((['elem','hs','jsheet'].includes(S.atab)&&S.cfg)||(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear]))return one;
-  return''}
+const DLSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="dla" d="M12 4v10M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+const mkDl=(v,label,cls)=>`<button class="dlicon ${cls||''}" data-act="download" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}">${DLSVG}</button>`;
+/* which download icons to show: cat = beside the selected title, sub = beside the selected sub-tab */
+function dlInfo(s){
+  if(S.mode==='claude')return null;
+  const L=dlLabel(s);
+  if(s.role==='judge'){
+    if(S.cat==='final'){
+      if(S.fall)return{cat:mkDl('all',L)};
+      return{fin:mkDl(S.fcall?'all':'one',L)}}
+    return{cat:mkDl('all',`Download ${catName(S.cat)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.cat)} ${SUBN[S.sub]}`,'sub')}}
+  if(['elem','hs'].includes(S.atab)&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.atab)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.atab)} ${SUBN[S.asub]}`,'sub')};
+  if(S.atab==='jsheet'&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets`),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
+  if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
+  return null}
 const TABN={summary:'Summary',setup:'Tabulation Setup',printing:'Printing Setup',judges:'Judges Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
 const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Judges Deduction'};
 function viewTitle(){

@@ -460,3 +460,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 :root[data-theme="dark"] .side .sidrow>.dlicon{color:#7dd3fc!important;border-color:#7dd3fc!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(56,189,248,.18))!important}
 .side .sidrow>button:not(.dlicon){width:auto!important}
 @media (max-width:900px){.side .sidrow>.dlicon,.side2 .sidrow>.dlicon{width:32px!important;height:32px!important}}
+
+/* v86: yellow frost sub-tab highlight (no outline) + small download icon beside it */
+.side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,206,40,.62))!important;color:#4a3300!important;border:1px solid transparent!important;border-left:1px solid transparent!important;-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 14px rgba(200,150,0,.22)!important}
+:root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,214,60,.34))!important;color:#fff8d6!important;border:1px solid transparent!important;border-left:1px solid transparent!important;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 16px rgba(255,201,14,.18)!important}
+.side .sidrow>.dlicon.sub{width:30px!important;height:30px!important}
+.side .sidrow>.dlicon.sub svg{width:17px;height:17px}
+.side .sidrow>.dlicon.sub{color:#8a5a00!important;border-color:rgba(200,150,0,.55)!important;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,206,40,.3))!important}
+:root[data-theme="dark"] .side .sidrow>.dlicon.sub{color:#ffe36a!important;border-color:#ffe36a!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,201,14,.2))!important;box-shadow:0 0 10px rgba(255,201,14,.6)!important}
+
+:root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,240,170,.34),rgba(255,201,14,.52))!important;color:#fffbe0!important}
