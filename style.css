@@ -470,3 +470,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 :root[data-theme="dark"] .side .sidrow>.dlicon.sub{color:#ffe36a!important;border-color:#ffe36a!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,201,14,.2))!important;box-shadow:0 0 10px rgba(255,201,14,.6)!important}
 
 :root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,240,170,.34),rgba(255,201,14,.52))!important;color:#fffbe0!important}
+
+/* v88: on phones (portrait or landscape) each group of the 2nd sidebar sits on its own row - yellow sub-tabs go under the icy-blue tabs */
+@media (max-width:900px){
+  .side2 .sl{display:block!important;flex:1 1 100%;width:100%;height:0;padding:0!important;margin:-3px 0 -3px!important;border:0!important;overflow:hidden;font-size:0;line-height:0}
+  .side2 .sl:first-child{display:none!important}
+}
