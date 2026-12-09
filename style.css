@@ -432,3 +432,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
   .side2 button{padding:7px 12px!important;font-size:13px}
   .side2 .shareopt{flex:1 1 100%;margin:2px 0 0;justify-content:flex-start}
 }
+
+/* v82: sub-tab (View) buttons in the 2nd sidebar highlight as yellow frost */
+.side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,201,14,.45)),color-mix(in srgb,#ffc90e 30%,transparent)!important;color:#5a3d00!important;border:1px solid rgba(230,170,0,.6);border-left:4px solid #ffc90e!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 14px rgba(230,170,0,.32)}
+:root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,201,14,.4))!important;color:#fff8d6!important;border-color:#ffe36a;border-left-color:#ffe36a!important;text-shadow:0 0 6px rgba(255,226,106,.8);box-shadow:0 0 14px rgba(255,201,14,.7),0 0 26px rgba(255,201,14,.3),inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 10px rgba(255,201,14,.25)}
