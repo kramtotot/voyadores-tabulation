@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v68';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v69';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -200,26 +200,31 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activ
 
 /* liquid tab blob: the selected tab separates from the others; moving it stretches like water, then settles */
 window.__liq=window.__liq||{};
+/* curved navbar: one glass bar whose outline rises into a bump over the selected tab; the bump glides to the next tab */
+function liqPath(W,H,cx,a){
+  const T=17,y1=H-1.5,R=(y1-T)/2,top=2,s=24;
+  const c=Math.max(R+a+s,Math.min(W-R-a-s,cx)),x0=c-a-s,x1=c-a+10,x2=c+a-10,x3=c+a+s;
+  return `M${R},${T}H${x0}C${x0+s*.75},${T} ${x1-s*.55},${top} ${x1},${top}H${x2}C${x2+s*.55},${top} ${x3-s*.75},${T} ${x3},${T}H${W-R}A${R},${R} 0 0 1 ${W-R},${y1}H${R}A${R},${R} 0 0 1 ${R},${T}Z`;
+}
 function liqPlace(anim){
   document.querySelectorAll('#app .tabs').forEach((bar,i)=>{
     const sel=bar.querySelector('.tab[aria-selected="true"]');
     bar.classList.add('liq');
-    let bl=bar.querySelector('.liqblob');
-    if(!sel){if(bl)bl.remove();return}
-    if(!bl){bl=document.createElement('i');bl.className='liqblob';bar.insertBefore(bl,bar.firstChild)}
-    const key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
-    const g={l:sel.offsetLeft,t:sel.offsetTop,w:sel.offsetWidth,h:sel.offsetHeight};
+    bar.querySelectorAll('.liqblob').forEach(e=>e.remove());
+    let sv=bar.querySelector('.liqsvg');
+    if(!sel){if(sv)sv.remove();return}
+    if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','liqsvg');sv.setAttribute('aria-hidden','true');sv.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'));bar.insertBefore(sv,bar.firstChild)}
+    const W=bar.scrollWidth,H=bar.offsetHeight;
+    sv.setAttribute('width',W);sv.setAttribute('height',H);
+    const pa=sv.firstChild,key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
+    const g={cx:sel.offsetLeft+sel.offsetWidth/2,a:Math.min(Math.max(sel.offsetWidth/2-8,28),58)};
     const old=window.__liq[key];window.__liq[key]=g;
-    const set=o=>{bl.style.left=o.l+'px';bl.style.top=o.t+'px';bl.style.width=o.w+'px';bl.style.height=o.h+'px'};
-    set(g);
-    if(anim&&old&&old.t===g.t&&old.l!==g.l&&bl.animate){
-      const l=Math.min(old.l,g.l),r=Math.max(old.l+old.w,g.l+g.w);
-      const px=o=>({left:o.l+'px',top:o.t+'px',width:o.w+'px',height:o.h+'px'});
-      bl.animate([
-        {...px(old),borderRadius:'999px'},
-        {left:l+'px',top:(g.t+2)+'px',width:(r-l)+'px',height:(g.h-4)+'px',borderRadius:'999px',offset:.5},
-        {...px(g),borderRadius:'999px'}
-      ],{duration:760,easing:'cubic-bezier(.6,0,.2,1)'});
+    const draw=(cx,a)=>pa.setAttribute('d',liqPath(W,H,cx,a));
+    draw(g.cx,g.a);
+    if(anim&&old&&Math.abs(old.cx-g.cx)>1){
+      const t0=performance.now(),D=760,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      const step=now=>{const k=Math.min(1,(now-t0)/D),e=ease(k);draw(old.cx+(g.cx-old.cx)*e,old.a+(g.a-old.a)*e);if(k<1)requestAnimationFrame(step)};
+      requestAnimationFrame(step);
     }
   });
 }

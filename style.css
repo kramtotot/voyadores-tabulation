@@ -327,3 +327,17 @@ body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,tra
 :root[data-theme="dark"] .liqblob{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(56,189,248,.5));border:1.5px solid #7dd3fc;box-shadow:0 0 22px rgba(56,189,248,.9),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 10px rgba(56,189,248,.35)}
 :root[data-theme="dark"] .tabs.sub .liqblob{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,201,14,.62));border-color:#ffe36a;box-shadow:0 0 22px rgba(255,201,14,.85),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 10px rgba(255,201,14,.35)}
 @media print{.liqblob{display:none}}
+
+/* curved navbar (replaces the pill blob) */
+.liqblob{display:none!important}
+.tabs.liq{border:none!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:18px 12px 8px!important;border-radius:0!important}
+.liqsvg{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
+.liqsvg path{fill:color-mix(in srgb,var(--surface) 90%,transparent);stroke:color-mix(in srgb,var(--navy) 55%,#fff);stroke-width:1.5;filter:drop-shadow(0 6px 12px rgba(40,20,90,.2))}
+:root[data-theme="dark"] .liqsvg path{fill:rgba(22,14,52,.9);stroke:#b66bff;filter:drop-shadow(0 0 6px rgba(168,85,247,.85)) drop-shadow(0 0 14px rgba(168,85,247,.45))}
+.tabs.liq .tab[aria-selected="true"]{color:var(--navy)!important;font-weight:700;text-shadow:none;position:relative}
+.tabs.liq .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.tabs.liq.sub .tab[aria-selected="true"]{color:#8a5a00!important}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]{color:#7dd3fc!important;text-shadow:0 0 8px rgba(56,189,248,.95)}
+:root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#ffe36a!important;text-shadow:0 0 8px rgba(255,201,14,.95)}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]::after{box-shadow:0 0 8px currentColor}
+@media(max-width:700px){.tabs.liq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs.liq::-webkit-scrollbar{display:none}.tabs.liq .tab{white-space:nowrap;flex:none}}
