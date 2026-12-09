@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v67';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v68';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -217,9 +217,9 @@ function liqPlace(anim){
       const px=o=>({left:o.l+'px',top:o.t+'px',width:o.w+'px',height:o.h+'px'});
       bl.animate([
         {...px(old),borderRadius:'999px'},
-        {left:l+'px',top:(g.t+2)+'px',width:(r-l)+'px',height:(g.h-4)+'px',borderRadius:'999px',offset:.45},
+        {left:l+'px',top:(g.t+2)+'px',width:(r-l)+'px',height:(g.h-4)+'px',borderRadius:'999px',offset:.5},
         {...px(g),borderRadius:'999px'}
-      ],{duration:560,easing:'cubic-bezier(.45,.05,.2,1)'});
+      ],{duration:760,easing:'cubic-bezier(.6,0,.2,1)'});
     }
   });
 }
