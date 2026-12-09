@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v69';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v71';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -202,9 +202,9 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activ
 window.__liq=window.__liq||{};
 /* curved navbar: one glass bar whose outline rises into a bump over the selected tab; the bump glides to the next tab */
 function liqPath(W,H,cx,a){
-  const T=17,y1=H-1.5,R=(y1-T)/2,top=2,s=24;
-  const c=Math.max(R+a+s,Math.min(W-R-a-s,cx)),x0=c-a-s,x1=c-a+10,x2=c+a-10,x3=c+a+s;
-  return `M${R},${T}H${x0}C${x0+s*.75},${T} ${x1-s*.55},${top} ${x1},${top}H${x2}C${x2+s*.55},${top} ${x3-s*.75},${T} ${x3},${T}H${W-R}A${R},${R} 0 0 1 ${W-R},${y1}H${R}A${R},${R} 0 0 1 ${R},${T}Z`;
+  const yb=H-8,yt=8,s=26,xs=16,xe=W-16;
+  const c=Math.max(xs+a+s,Math.min(xe-a-s,cx)),x0=c-a-s,x1=c-a+12,x2=c+a-12,x3=c+a+s;
+  return `M${xs},${yb}H${x0}C${x0+s*.9},${yb} ${x1-s*.9},${yt} ${x1},${yt}H${x2}C${x2+s*.9},${yt} ${x3-s*.9},${yb} ${x3},${yb}H${xe}`;
 }
 function liqPlace(anim){
   document.querySelectorAll('#app .tabs').forEach((bar,i)=>{
@@ -217,7 +217,7 @@ function liqPlace(anim){
     const W=bar.scrollWidth,H=bar.offsetHeight;
     sv.setAttribute('width',W);sv.setAttribute('height',H);
     const pa=sv.firstChild,key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
-    const g={cx:sel.offsetLeft+sel.offsetWidth/2,a:Math.min(Math.max(sel.offsetWidth/2-8,28),58)};
+    const g={cx:sel.offsetLeft+sel.offsetWidth/2,a:Math.min(Math.max(sel.offsetWidth/2-2,30),64)};
     const old=window.__liq[key];window.__liq[key]=g;
     const draw=(cx,a)=>pa.setAttribute('d',liqPath(W,H,cx,a));
     draw(g.cx,g.a);

@@ -341,3 +341,22 @@ body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,tra
 :root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#ffe36a!important;text-shadow:0 0 8px rgba(255,201,14,.95)}
 :root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]::after{box-shadow:0 0 8px currentColor}
 @media(max-width:700px){.tabs.liq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs.liq::-webkit-scrollbar{display:none}.tabs.liq .tab{white-space:nowrap;flex:none}}
+
+/* taller, rounder bump like the reference */
+.tabs.liq{padding:32px 12px 8px!important}
+.tabs.liq .tab[aria-selected="true"]{animation:liqlift .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes liqlift{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.tabs.liq .tab[aria-selected="true"]::after{bottom:-2px}
+
+/* v71: fixed purple outline box; only the icy-blue neon line moves (under the others, over the selected tab) */
+.tabs.liq{border:1.5px solid color-mix(in srgb,#a855f7 70%,#fff)!important;border-radius:16px!important;padding:10px 12px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,transparent),color-mix(in srgb,var(--surface2) 82%,transparent))!important;-webkit-backdrop-filter:blur(16px) saturate(1.4)!important;backdrop-filter:blur(16px) saturate(1.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 24px rgba(40,20,90,.14)!important}
+:root[data-theme="dark"] .tabs.liq{border-color:#b66bff!important;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),color-mix(in srgb,var(--bg) 88%,transparent)!important;box-shadow:0 0 12px rgba(168,85,247,.55),inset 0 0 10px rgba(168,85,247,.16)!important}
+.liqsvg{overflow:hidden;border-radius:14px}
+.liqsvg path{fill:none!important;stroke:#3b82c4;stroke-width:2.5;stroke-linecap:round;filter:none}
+:root[data-theme="dark"] .liqsvg path{fill:none!important;stroke:#7dd3fc;stroke-width:2.5;filter:drop-shadow(0 0 3px #7dd3fc) drop-shadow(0 0 8px rgba(56,189,248,.9))}
+.tabs.liq .tab[aria-selected="true"]{animation:none;transform:none}
+.tabs.liq .tab[aria-selected="true"]::after{bottom:3px}
+:root[data-theme="dark"] .tabs.liq .tab,:root[data-theme="dark"] .tabs.liq.sub .tab{color:#fff!important;text-shadow:0 0 4px #fff,0 0 10px rgba(125,211,252,.85)}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"],:root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 12px #7dd3fc,0 0 22px rgba(56,189,248,.9)}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]::after{background:#fff;box-shadow:0 0 8px #7dd3fc}
+.tabs.liq.sub .tab[aria-selected="true"]{color:var(--navy)!important}
