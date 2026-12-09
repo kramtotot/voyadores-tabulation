@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v73';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v74';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -226,6 +226,21 @@ function liqPlace(anim){
 window.addEventListener('resize',()=>liqPlace(false));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>liqPlace(false));
 
+/* second sidebar: every sub-tab strip is moved into it as a group of side buttons */
+function sideTabs(){
+  const strips=[...document.querySelectorAll('#app .tabs')];
+  if(!strips.length)return;
+  let nav=document.querySelector('#app .side2');
+  if(!nav){const sh=document.querySelector('#app .shell');const first=sh&&sh.querySelector('.side');if(!first)return;
+    nav=document.createElement('nav');nav.className='side side2';nav.setAttribute('aria-label','Views');first.after(nav);sh.classList.add('has2')}
+  strips.forEach(st=>{
+    const act=(st.querySelector('.tab')||{}).dataset;const lab=document.createElement('div');lab.className='sl';
+    lab.textContent=act&&/^(fcat|jsc)$/.test(act.act)?'Category':'View';nav.appendChild(lab);
+    st.querySelectorAll('.tab').forEach(b=>{const on=b.getAttribute('aria-selected')==='true';b.className='';b.removeAttribute('role');b.removeAttribute('aria-selected');if(on)b.setAttribute('aria-current','page');nav.appendChild(b)});
+    const sh=st.querySelector('.shareopt');if(sh)nav.appendChild(sh);
+    st.remove()});
+}
+
 function render(){
   if(!db){$app.innerHTML='';return}
   document.body.classList.toggle('in',!!S.session);
@@ -245,7 +260,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  fitPins();liqPlace(true);if(window.__placeNet)window.__placeNet();
+  sideTabs();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -294,9 +309,9 @@ function judgeView(){
   const shareOn=sharedOn();if(S.cat==='final'&&!shareOn)S.cat='elem';
   const me=S.judges[j]||{};
   return`<div class="panel no-print" style="margin-bottom:16px"><div class="row"><div class="field" style="flex:1;min-width:230px"><label for="jname">Your name</label><input id="jname" data-jname value="${esc(me.fullName||'')}" placeholder="Type your full name" autocomplete="name"></div><span class="hint" style="flex:2;min-width:220px">${me.fullName?'Saved. Your name appears on the printed score sheet.':'Enter your name so the tabulator can identify your score sheet.'}</span></div></div>
-  <div class="tabs" role="tablist">${CATS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${S.cat===k}" data-act="cat" data-v="${k}">${n} Category</button>`).join('')}${shareOn?`<button class="tab finaltab" role="tab" aria-selected="${S.cat==='final'}" data-act="cat" data-v="final">Overall Final Score</button>`:''}</div>
+<div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>Overall Final Score</button>`:''}</nav><div class="main">
   ${S.cat==='final'?finalView():`<div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="sub" data-v="${k}">${n}</button>`).join('')}</div>
-  ${sub==='street'||sub==='pilgrims'?judgeSheet(j,S.cat,sub):sub==='overall'?judgeOverall(j,S.cat):judgeAwards(j,S.cat)}`}`}
+  ${sub==='street'||sub==='pilgrims'?judgeSheet(j,S.cat,sub):sub==='overall'?judgeOverall(j,S.cat):judgeAwards(j,S.cat)}`}</div></div>`}
 
 function judgeSheet(j,c,d){
   const jd=!!(S.judges[j]||{}).ded,cr=critOf(S.judges[j],d),n=nG(c),w=S.cfg.weights[d],mx=cr.reduce((a,x)=>a+(+x.max||0),0);
@@ -342,10 +357,10 @@ const sectOf=k=>SETUP_TABS.includes(k)?'setup':k==='summary'?'summary':'scores';
 function adminView(){
   const sect=sectOf(S.atab);
   const tabs=Object.entries(TABN).filter(([k])=>sectOf(k)===sect);
-  return`<div class="shell"><nav class="side" aria-label="Sections"><div class="sl">Menu</div>
+  return`<div class="shell${sect==='summary'?'':' has2'}"><nav class="side" aria-label="Sections"><div class="sl">Menu</div>
     <button data-act="sect" data-v="setup" ${sect==='setup'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setup</button>
     <button data-act="sect" data-v="scores" ${sect==='scores'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Scores</button>
-    <button data-act="sect" data-v="summary" ${sect==='summary'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summary</button></nav><div class="main">${sect==='summary'?summaryView():`<div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${S.atab===k}" data-act="atab" data-v="${k}">${n}</button>`).join('')}${sect==='scores'?`<label class="shareopt"><input type="checkbox" data-share ${S.share&&S.share.on?'checked':''}> Share Overall Scores</label>`:''}</div>
+    <button data-act="sect" data-v="summary" ${sect==='summary'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summary</button></nav>${sect==='summary'?'':`<nav class="side side2" aria-label="Pages"><div class="sl">${sect==='setup'?'Setup':'Scores'}</div>${tabs.map(([k,n])=>`<button data-act="atab" data-v="${k}" ${S.atab===k?'aria-current="page"':''}>${n}</button>`).join('')}${sect==='scores'?`<label class="shareopt"><input type="checkbox" data-share ${S.share&&S.share.on?'checked':''}> Share Overall Scores</label>`:''}</nav>`}<div class="main">${sect==='summary'?summaryView():`
   ${S.atab==='setup'?setupView():S.atab==='printing'?printingView():S.atab==='judges'?judgesView():!S.cfg?`<div class="panel empty">Load the score sheet in Tabulation Setup first.</div>`:S.atab==='jsheet'?jsheetView():catAdmin(S.atab)}`}</div></div>`}
 
 function hdrHtml(cls){const im=S.hdr.filter(Boolean);if(!im.length)return'';

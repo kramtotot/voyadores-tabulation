@@ -378,3 +378,14 @@ body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,tra
 /* v73: lamp spans the whole word */
 .liqlamp::before{left:6%!important;right:6%!important;width:auto!important;margin-left:0!important}
 .liqlamp::after{clip-path:polygon(6% 0,94% 0,106% 100%,-6% 100%)!important}
+
+/* v74: second sidebar replaces the top tab bars */
+.shell.has2{grid-template-columns:190px 190px minmax(0,1fr)}
+.shell.has2.jshell{grid-template-columns:190px minmax(0,1fr)}
+.side2{max-height:calc(100vh - 112px);overflow-y:auto}
+.side2 button{white-space:normal;line-height:1.25}
+.side2 .sl:not(:first-child){margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.side2 .shareopt{margin:8px 0 0;padding:8px 10px;font-size:13px;width:100%;box-sizing:border-box}
+:root[data-theme="dark"] .side2 button[aria-current="page"]{border-left-color:#7dd3fc;box-shadow:0 0 14px rgba(56,189,248,.35),inset 0 0 10px rgba(56,189,248,.12)}
+@media (max-width:900px){.shell.has2,.shell.has2.jshell{grid-template-columns:1fr;gap:12px}.side2{max-height:none}}
+@media (max-width:760px){.side2{flex-wrap:wrap}.side2 .sl{display:none}}
