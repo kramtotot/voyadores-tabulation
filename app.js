@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v79';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v80';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -104,6 +104,7 @@ function showUpdate(v){
   document.body.appendChild(m)}
 async function applyUpdate(){
   const wait=Object.keys(S.pending||{}).length;if(wait)await new Promise(r=>setTimeout(r,1200));
+  try{await Promise.all(['./','index.html','style.css','app.js'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}   // refresh the browser's own HTTP cache so the reload really gets the new files
   try{const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
   location.reload()}
