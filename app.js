@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v71';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v73';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -210,21 +210,16 @@ function liqPlace(anim){
   document.querySelectorAll('#app .tabs').forEach((bar,i)=>{
     const sel=bar.querySelector('.tab[aria-selected="true"]');
     bar.classList.add('liq');
-    bar.querySelectorAll('.liqblob').forEach(e=>e.remove());
-    let sv=bar.querySelector('.liqsvg');
-    if(!sel){if(sv)sv.remove();return}
-    if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','liqsvg');sv.setAttribute('aria-hidden','true');sv.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'));bar.insertBefore(sv,bar.firstChild)}
-    const W=bar.scrollWidth,H=bar.offsetHeight;
-    sv.setAttribute('width',W);sv.setAttribute('height',H);
-    const pa=sv.firstChild,key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
-    const g={cx:sel.offsetLeft+sel.offsetWidth/2,a:Math.min(Math.max(sel.offsetWidth/2-2,30),64)};
+    bar.querySelectorAll('.liqblob,.liqsvg').forEach(e=>e.remove());
+    let lp=bar.querySelector('.liqlamp');
+    if(!sel){if(lp)lp.remove();return}
+    if(!lp){lp=document.createElement('div');lp.className='liqlamp';lp.setAttribute('aria-hidden','true');bar.insertBefore(lp,bar.firstChild)}
+    const key=i+'|'+(bar.querySelector('.tab')||{}).dataset.act;
+    const g={l:sel.offsetLeft,w:sel.offsetWidth};
     const old=window.__liq[key];window.__liq[key]=g;
-    const draw=(cx,a)=>pa.setAttribute('d',liqPath(W,H,cx,a));
-    draw(g.cx,g.a);
-    if(anim&&old&&Math.abs(old.cx-g.cx)>1){
-      const t0=performance.now(),D=760,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-      const step=now=>{const k=Math.min(1,(now-t0)/D),e=ease(k);draw(old.cx+(g.cx-old.cx)*e,old.a+(g.a-old.a)*e);if(k<1)requestAnimationFrame(step)};
-      requestAnimationFrame(step);
+    lp.style.left=g.l+'px';lp.style.width=g.w+'px';
+    if(anim&&old&&old.l!==g.l&&lp.animate){
+      lp.animate([{left:old.l+'px',width:old.w+'px'},{left:g.l+'px',width:g.w+'px'}],{duration:620,easing:'cubic-bezier(.6,0,.2,1)'});
     }
   });
 }

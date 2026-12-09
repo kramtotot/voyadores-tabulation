@@ -360,3 +360,21 @@ body.in .panel,body.in .side{background:color-mix(in srgb,var(--surface) 84%,tra
 :root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"],:root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 12px #7dd3fc,0 0 22px rgba(56,189,248,.9)}
 :root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"]::after{background:#fff;box-shadow:0 0 8px #7dd3fc}
 .tabs.liq.sub .tab[aria-selected="true"]{color:var(--navy)!important}
+
+/* v72: lamp navbar - an icy-blue lamp over the active tab, grey inactive text, white active text */
+.liqsvg{display:none!important}
+.liqlamp{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none}
+.liqlamp::before{content:"";position:absolute;left:50%;top:-1px;width:46px;height:4px;margin-left:-23px;border-radius:0 0 5px 5px;background:#3b82c4;box-shadow:0 4px 12px rgba(59,130,196,.7)}
+.liqlamp::after{content:"";position:absolute;inset:0;clip-path:polygon(calc(50% - 23px) 0,calc(50% + 23px) 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(59,130,196,.38),rgba(59,130,196,0) 92%)}
+:root[data-theme="dark"] .liqlamp::before{background:#7dd3fc;box-shadow:0 0 8px #7dd3fc,0 0 22px rgba(56,189,248,.95)}
+:root[data-theme="dark"] .liqlamp::after{background:linear-gradient(180deg,rgba(125,211,252,.55),rgba(125,211,252,0) 92%)}
+.tabs.liq .tab,.tabs.liq.sub .tab{color:#6b7280!important;text-shadow:none!important;font-weight:600}
+.tabs.liq .tab[aria-selected="true"],.tabs.liq.sub .tab[aria-selected="true"]{color:var(--navy)!important;font-weight:700}
+.tabs.liq .tab[aria-selected="true"]::after{display:none}
+:root[data-theme="dark"] .tabs.liq .tab,:root[data-theme="dark"] .tabs.liq.sub .tab{color:#8b93a7!important;text-shadow:none!important}
+:root[data-theme="dark"] .tabs.liq .tab[aria-selected="true"],:root[data-theme="dark"] .tabs.liq.sub .tab[aria-selected="true"]{color:#fff!important;text-shadow:0 0 6px rgba(255,255,255,.35)!important}
+:root[data-theme="dark"] .tabs.liq .tab:not([aria-selected="true"]):hover{color:#cbd5e1!important;background:transparent!important}
+
+/* v73: lamp spans the whole word */
+.liqlamp::before{left:6%!important;right:6%!important;width:auto!important;margin-left:0!important}
+.liqlamp::after{clip-path:polygon(6% 0,94% 0,106% 100%,-6% 100%)!important}
