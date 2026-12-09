@@ -425,3 +425,10 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
   .side2 .shareopt{flex:none;width:auto;margin:0 0 0 2px;padding:6px 12px}
   .shell>.main{width:100%}
 }
+
+/* v81: phone - the 2nd sidebar wraps onto several rows so every button is visible without swiping */
+@media (max-width:900px){
+  .shell>.side.side2{flex-wrap:wrap!important;overflow:visible!important;align-items:stretch}
+  .side2 button{padding:7px 12px!important;font-size:13px}
+  .side2 .shareopt{flex:1 1 100%;margin:2px 0 0;justify-content:flex-start}
+}
