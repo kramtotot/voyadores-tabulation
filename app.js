@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v92';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v93';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -52,7 +52,23 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#2c1b5a':'#432a7a'}catch(e){}}
 const curTheme=()=>document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
 applyTheme(ls.get('tally.theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
-const themeBtn=cls=>`<button class="btn ${cls||''}" data-act="theme" aria-label="Switch to ${curTheme()==='dark'?'light':'dark'} mode">${curTheme()==='dark'?'Light mode':'Dark mode'}</button>`;
+/* sliding light/dark switch: click it or drag the knob */
+const pixIcon=(rows,cls)=>{let r='';rows.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c==='X')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`})});return`<svg class="${cls}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const MOON=pixIcon(['...XXX..X..','.XXXX.....','XXXX......','XXXX......','XXXX......','XXXX....X.','.XXXX..XX.','..XXXXXX..','...XXXX...'],'thi moon');
+const SUN=pixIcon(['...........','.X...X...X.','..........X'.replace('X','.'),'...XXXXX...','...XXXXX...','XX.XXXXX.XX','...XXXXX...','...XXXXX...','..........X'.replace('X','.'),'.X...X...X.','...........'].map((r,i)=>i===0||i===10?'.....X.....':r),'thi sun');
+const themeBtn=cls=>`<button class="thsw ${cls||''}" data-act="theme" role="switch" aria-checked="${curTheme()==='dark'}" aria-label="Dark mode" title="Click or drag to switch light / dark"><span class="thk">${MOON}${SUN}</span></button>`;
+function setTheme(t){ls.set('tally.theme',t);applyTheme(t);document.querySelectorAll('.thsw').forEach(b=>b.setAttribute('aria-checked',String(t==='dark')))}
+{let dr=null;
+ document.addEventListener('pointerdown',e=>{const sw=e.target.closest&&e.target.closest('.thsw');if(!sw)return;
+  const k=sw.querySelector('.thk'),travel=sw.offsetWidth-k.offsetWidth-6,dark=curTheme()==='dark';
+  dr={sw,k,travel,x0:e.clientX,base:dark?0:travel,moved:false,pos:dark?0:travel};try{sw.setPointerCapture(e.pointerId)}catch(x){}});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x0;
+  if(!dr.moved&&Math.abs(dx)>4){dr.moved=true;dr.sw.classList.add('drag')}
+  if(dr.moved){dr.pos=Math.max(0,Math.min(dr.travel,dr.base+dx));dr.k.style.transform=`translateX(${dr.pos}px)`}});
+ const end=()=>{if(!dr)return;const d=dr;dr=null;d.sw.classList.remove('drag');
+  if(d.moved){d.k.style.transform='';window.__thSwallow=true;setTimeout(()=>{window.__thSwallow=false},120);
+   const t=d.pos>d.travel/2?'light':'dark';if(t!==curTheme())setTheme(t)}};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
 let device=ls.get('tally.device');
 if(!device){device='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('tally.device',device)}
 const r2=n=>Math.round(n*100)/100;
@@ -813,7 +829,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
   else if(a==='download'){await downloadPdf(v==='all')}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
-  else if(a==='theme'){const t=curTheme()==='dark'?'light':'dark';ls.set('tally.theme',t);applyTheme(t);render()}
+  else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}setTheme(curTheme()==='dark'?'light':'dark')}
   else if(a==='install'){installApp()}
   else if(a==='logo'){if(S.intro!=='off')return;const ph=document.querySelector('.ina .lg'),lg=document.querySelector('.login');if(!ph||!lg)return;
     S.intro='back';const t=ph.getBoundingClientRect();
