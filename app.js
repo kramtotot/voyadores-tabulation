@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v100';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v101';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -295,6 +295,30 @@ function placeDl(){
   if(h.fin)wrap(q('.side2 button.vsub[aria-current="page"][data-act="fsub"]')||q('.side2 button.vsub[aria-current="page"][data-act="fcat"]'),h.fin);
 }
 
+/* glide: when another sidebar tab is picked, its highlight slides and stretches over from the previous tab instead of jumping */
+window.__sg=window.__sg||{};
+function sideGlide(){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#app .side').forEach((nav,i)=>{
+    const nr=nav.getBoundingClientRect();
+    nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
+      const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
+      const g={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height};
+      const old=window.__sg[key];window.__sg[key]=g;
+      if(reduce||!old||!b.animate||Math.abs(old.t-g.t)<2||Math.abs(old.t-g.t)>900)return;
+      const gh=document.createElement('button');
+      gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
+      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
+      nav.appendChild(gh);b.classList.add('glidehold');
+      const dy=old.t-g.t,dh=old.h/g.h;
+      const an=gh.animate([
+        {transform:`translateY(${dy}px) scaleY(${dh})`,offset:0},
+        {transform:`translateY(${dy*.45}px) scaleY(${1.22})`,offset:.45},
+        {transform:'translateY(0) scaleY(1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
+      const done=()=>{gh.remove();b.classList.remove('glidehold')};
+      an.onfinish=done;an.oncancel=done;
+    })})}
+
 function render(){
   if(!db){$app.innerHTML='';return}
   document.body.classList.toggle('in',!!S.session);
@@ -314,7 +338,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});

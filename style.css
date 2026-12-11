@@ -532,3 +532,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* v99: yellow download icon on the Elementary / Highschool category titles */
 .side .sidrow>.dlicon.y,.side2 .sidrow>.dlicon.y{width:36px!important;height:36px!important;color:#8a5a00!important;border-color:rgba(200,150,0,.6)!important;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,206,40,.38))!important;box-shadow:0 3px 10px rgba(200,150,0,.25)}
 :root[data-theme="dark"] .side .sidrow>.dlicon.y{color:#ffe36a!important;border-color:#ffe36a!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,201,14,.22))!important;box-shadow:0 0 12px rgba(255,201,14,.65),inset 0 0 8px rgba(255,201,14,.25)!important}
+
+/* v101: Menu sidebar never nudges down on Summary; 2nd sidebar sticks right under the slim banner; glide highlight */
+.shell>.side:not(.side2){position:relative!important;top:auto!important}
+.shell>.side.side2{top:62px!important}
+.side{position:relative}
+.side button{position:relative;z-index:1}
+.side .glide{z-index:0!important}
+html:root .side .glidehold.glidehold.glidehold[aria-current]{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.side.side2{position:sticky}
+@media (max-width:900px){.shell>.side.side2{position:static!important}}
