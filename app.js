@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v110';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v111';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -764,7 +764,7 @@ async function downloadPdf(all,both){
     if(all||jsh){   /* Judges Score Sheet: always build exactly the sheets asked for, never scrape the page */
       host=document.createElement('div');host.style.cssText='position:absolute;left:-99999px;top:0;width:1200px';
       const jid=s0.id,jme=S.judges[jid]||{};
-      const parts=jsh?(both?CATS.map(([k])=>k):[cat]).flatMap(ck=>(all?['street','pilgrims','awards']:[S.jsd]).flatMap(d=>judgeList().filter(j=>d==='awards'||does(j,d)).map(j=>d==='awards'?jsAwards(j,ck):jsSheet(j,ck,d)))):fin?CATS.filter(([k])=>S.share&&S.share.cats&&S.share.cats[k]&&(S.fall||k===fc)).flatMap(([k])=>['street','pilgrims','overall','awards','deds'].map(sb=>snapView(S.share,k,sb,''))):s0.role==='judge'?[...(does(jme,'street')?[judgeSheet(jid,cat,'street')]:[]),...(does(jme,'pilgrims')?[judgeSheet(jid,cat,'pilgrims')]:[]),judgeOverall(jid,cat),judgeAwards(jid,cat)]
+      const parts=jsh?(both?CATS.map(([k])=>k):[cat]).flatMap(ck=>(all?['street','pilgrims','awards']:[S.jsd]).flatMap(d=>judgeList().filter(j=>d==='awards'||does(j,d)).map(j=>d==='awards'?jsAwards(j,ck):jsSheet(j,ck,d)))):fin?CATS.filter(([k])=>S.share&&S.share.cats&&S.share.cats[k]&&(S.fall||k===fc)).flatMap(([k])=>['street','pilgrims','overall','awards','deds'].map(sb=>snapView(S.share,k,sb,''))):s0.role==='judge'?[...(does(jme,'street')?[judgeSheet(jid,cat,'street')]:[]),...(does(jme,'pilgrims')?[judgeSheet(jid,cat,'pilgrims')]:[]),...(jme.ded?[]:[judgeOverall(jid,cat),judgeAwards(jid,cat)])]
         :[adminDance(cat,'street'),adminDance(cat,'pilgrims'),adminOverall(cat),adminAwards(cat),adminDeds(cat),adminJDeds(cat)];
       host.innerHTML=parts.join('');document.body.appendChild(host);
       host.querySelectorAll('table[data-sheet]').forEach(t=>{const[c,d]=t.dataset.sheet.split('|');refreshSheet(c,d,host)})}
