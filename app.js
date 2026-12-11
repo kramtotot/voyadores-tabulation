@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v108';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v110';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -366,7 +366,7 @@ function dlInfo(s){
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
 const TABN={summary:'Summary',setup:'Tabulation Setup',judges:'Judges Setup',printing:'Printing Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
-const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Judges Deduction'};
+const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Performance Deduction'};
 function viewTitle(){
   const s=S.session;if(!s)return'';
   if(s.role==='judge'&&S.cat==='final')return'Overall Final Score';
@@ -403,8 +403,8 @@ function judgeView(){
 
 function judgeSheet(j,c,d){
   const jd=!!(S.judges[j]||{}).ded,cr=critOf(S.judges[j],d),n=nG(c),w=S.cfg.weights[d],mx=cr.reduce((a,x)=>a+(+x.max||0),0);
-  if(jd&&!cr.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]} · Deductions</h2></div></div><div class="empty">The tabulator has not added deduction criteria yet.</div></div>`;
-  let h=`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]}${jd?' · Deductions':''}</h2></div><span class="pill">${jd?'Comes off the final score':w+'% of total'}</span></div>
+  if(jd&&!cr.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]} · Performance Deduction</h2></div></div><div class="empty">The tabulator has not added deduction criteria yet.</div></div>`;
+  let h=`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]}${jd?' · Performance Deduction':''}</h2></div><span class="pill">${jd?'Comes off the final score':w+'% of total'}</span></div>
   <div class="scroll"><table data-sheet="${c}|${d}"><thead><tr><th>Group</th>${cr.map(x=>`<th>${esc(x.n)} <span class="mono">(${jd?'max '+x.max:x.max+'%'})</span></th>`).join('')}<th>${jd?'Total deducted':'Final Score'}<br><span class="mono">/ ${mx}</span></th>${jd?'':'<th>Rank</th>'}</tr></thead><tbody>`;
   for(let g=1;g<=n;g++){
     h+=`<tr data-g="${g}"><td>Group ${g}</td>${cr.map((x,ci)=>{const v=cell(j,c,d,g,ci);return`<td><input type="number" inputmode="decimal" min="0" max="${x.max}" step="0.5" value="${v===null?'':v}" data-cell="${g}|${ci}" data-max="${x.max}" aria-label="Group ${g}, ${esc(x.n)}"></td>`}).join('')}<td class="tot num" data-tot></td>${jd?'':'<td class="rank" data-rank></td>'}</tr>`}
@@ -701,7 +701,7 @@ async function applyDedAssign(ns,np){
 function scoresEntered(id){if(!S.cfg)return'';let f=0,t=0;CATS.forEach(([c])=>DANCES.forEach(([d])=>{if(!does(S.judges[id]||{},d))return;for(let g=1;g<=nG(c);g++)crit(d).forEach((_,ci)=>{t++;if(cell(id,c,d,g,ci)!==null)f++})}));return`${f} / ${t}`}
 
 function catAdmin(c){
-  const subs=[['street','Street Dance (40%)'],['pilgrims','Pilgrims Dance (60%)'],['overall','Overall'],['awards','Special Awards'],['deds','Deductions'],['jded','Judges Deduction']];
+  const subs=[['street','Street Dance (40%)'],['pilgrims','Pilgrims Dance (60%)'],['overall','Overall'],['awards','Special Awards'],['deds','Deductions'],['jded','Performance Deduction']];
   subs[0][1]=`Street Dance (${S.cfg.weights.street}%)`;subs[1][1]=`Pilgrims Dance (${S.cfg.weights.pilgrims}%)`;
   const sub=S.asub;
   return`<div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="asub" data-v="${k}">${n}</button>`).join('')}</div>
@@ -730,12 +730,12 @@ function adminJDeds(c){
   return DANCES.map(([d,dn])=>{
     const djs=dedJudges().filter(x=>does(x,d));
     const cr=jcrit(d);
-    if(!cr.length||!djs.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · Judges Deduction, ${dn}</h2></div></div><div class="empty">${!cr.length?'No judge deduction criteria yet. Add them in Tabulation Setup.':'No deduction judge yet. Create one in Judges Setup.'}</div></div>`;
+    if(!cr.length||!djs.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · Performance Deduction, ${dn}</h2></div></div><div class="empty">${!cr.length?'No judge deduction criteria yet. Add them in Tabulation Setup.':'No deduction judge yet. Create one in Judges Setup.'}</div></div>`;
     const G=Array.from({length:nG(c)},(_,k)=>k+1);
-    const one=dj=>`<div class="panel"><div class="head"><div><h2>${catName(c)} · Judges Deduction, ${dn}${djs.length>1?' · '+esc(jlabel(dj)):''}</h2><p class="no-print">Points entered by the deduction judge${dj.fullName?' ('+esc(dj.fullName)+')':''}. ${djs.length>1?'The average of all deduction judges':'The total'} comes off the ${dn} final score.</p></div></div>
+    const one=dj=>`<div class="panel"><div class="head"><div><h2>${catName(c)} · Performance Deduction, ${dn}${djs.length>1?' · '+esc(jlabel(dj)):''}</h2><p class="no-print">Points entered by the deduction judge${dj.fullName?' ('+esc(dj.fullName)+')':''}. ${djs.length>1?'The average of all deduction judges':'The total'} comes off the ${dn} final score.</p></div></div>
     <div class="scroll"><table><thead><tr><th>Group</th>${cr.map(x=>`<th>${esc(x.n)} <span class="mono">(max ${x.max})</span></th>`).join('')}<th>Total deducted</th></tr></thead><tbody>
     ${G.map(g=>{const t=judgeTotal(dj.id,c,d,g);return`<tr><td>Group ${g}</td>${cr.map((x,ci)=>{const v=cell(dj.id,c,d,g,ci);return`<td class="num">${v===null?'':fmt(v)}</td>`}).join('')}<td class="num tot">${t?'−'+fmt(t):''}</td></tr>`}).join('')}</tbody></table></div></div>`;
-    const avg=djs.length>1?`<div class="panel"><div class="head"><div><h2>${catName(c)} · Judges Deduction, ${dn} · Average of ${djs.length} judges</h2><p class="no-print">This average is what comes off the ${dn} final score.</p></div></div><div class="scroll"><table><thead><tr><th>Group</th>${djs.map(dj=>`<th>${esc(jlabel(dj))}</th>`).join('')}<th>Average deducted</th></tr></thead><tbody>${G.map(g=>{const v=jdedPts(c,d,g);return`<tr><td>Group ${g}</td>${djs.map(dj=>{const t=judgeTotal(dj.id,c,d,g);return`<td class="num">${t===null?'':'−'+fmt(t)}</td>`}).join('')}<td class="num tot">${v?'−'+fmt(v):''}</td></tr>`}).join('')}</tbody></table></div></div>`:'';
+    const avg=djs.length>1?`<div class="panel"><div class="head"><div><h2>${catName(c)} · Performance Deduction, ${dn} · Average of ${djs.length} judges</h2><p class="no-print">This average is what comes off the ${dn} final score.</p></div></div><div class="scroll"><table><thead><tr><th>Group</th>${djs.map(dj=>`<th>${esc(jlabel(dj))}</th>`).join('')}<th>Average deducted</th></tr></thead><tbody>${G.map(g=>{const v=jdedPts(c,d,g);return`<tr><td>Group ${g}</td>${djs.map(dj=>{const t=judgeTotal(dj.id,c,d,g);return`<td class="num">${t===null?'':'−'+fmt(t)}</td>`}).join('')}<td class="num tot">${v?'−'+fmt(v):''}</td></tr>`}).join('')}</tbody></table></div></div>`:'';
     return djs.map(one).join('')+avg}).join('')}
 function adminDeds(c){
   return DANCES.map(([d,dn])=>{
