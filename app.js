@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v95';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v96';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -61,35 +61,36 @@ const thVT=()=>!!document.startViewTransition&&!(window.matchMedia&&matchMedia('
 function thBegin(){
   const s=curTheme(),target=s==='dark'?'light':'dark',st={s,target,vt:null,f0:s==='dark'?0:1};
   if(thVT()){
-    document.documentElement.style.setProperty('--vtp','0');
-    try{st.vt=document.startViewTransition(()=>{applyTheme(target)});st.vt.finished.catch(()=>{})}catch(e){st.vt=null}
+    st.p=0;st.anim=null;
+    try{st.vt=document.startViewTransition(()=>{applyTheme(target)});st.vt.finished.catch(()=>{});
+      /* the fade is a paused Web Animation on the new-theme layer that we scrub with the knob - runs on the GPU, no page-wide restyling */
+      st.vt.ready.then(()=>{if(!st.vt)return;st.anim=document.documentElement.animate([{opacity:0},{opacity:1}],{duration:1000,fill:'both',easing:'linear',pseudoElement:'::view-transition-new(root)'});st.anim.pause();st.anim.currentTime=st.p*1000}).catch(()=>{})}catch(e){st.vt=null}
   }
   if(!st.vt)applyTheme(target);
   return st}
 function thSet(st,f){
   const sw=document.querySelector('.thsw');if(sw)sw.style.setProperty('--f',f);
-  if(st.vt)document.documentElement.style.setProperty('--vtp',st.s==='dark'?f:1-f)}
+  st.p=st.s==='dark'?f:1-f;if(st.anim)st.anim.currentTime=Math.max(0,Math.min(1,st.p))*1000}
 const thTween=(st,from,to,ms)=>new Promise(res=>{const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;thSet(st,from+(to-from)*e);k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});
 async function thFinish(st,commit){
   if(st.vt){
     try{await st.vt.updateCallbackDone}catch(e){}
     if(!commit)applyTheme(st.s);
-    try{st.vt.skipTransition()}catch(e){}
-    document.documentElement.style.removeProperty('--vtp')}
+    try{st.vt.skipTransition()}catch(e){}}
   else if(!commit)applyTheme(st.s);
   setTheme(commit?st.target:st.s);TH.busy=false}
 async function thClick(){
   if(TH.busy)return;TH.busy=true;
-  const st=thBegin();await thTween(st,st.f0,1-st.f0,760);await thFinish(st,true)}
+  const st=thBegin();await thTween(st,st.f0,1-st.f0,560);await thFinish(st,true)}
 {
  document.addEventListener('pointerdown',e=>{const sw=e.target.closest&&e.target.closest('.thsw');if(!sw||TH.busy)return;
   const k=sw.querySelector('.thk'),travel=sw.offsetWidth-k.offsetWidth-6,f0=curTheme()==='dark'?0:1;
   TH.drag={sw,travel,x0:e.clientX,f0,f:f0,moved:false,st:null};try{sw.setPointerCapture(e.pointerId)}catch(x){}});
  document.addEventListener('pointermove',e=>{const d=TH.drag;if(!d)return;const dx=e.clientX-d.x0;
   if(!d.moved&&Math.abs(dx)>4){d.moved=true;TH.busy=true;d.st=thBegin()}
-  if(d.moved){d.f=Math.max(0,Math.min(1,d.f0+dx/d.travel));thSet(d.st,d.f)}});
+  if(d.moved){d.f=Math.max(0,Math.min(1,d.f0+dx/d.travel));if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;thSet(d.st,d.f)})}});
  const end=async()=>{const d=TH.drag;if(!d)return;TH.drag=null;
-  if(!d.moved)return;
+  if(!d.moved)return;if(d.raf){cancelAnimationFrame(d.raf);d.raf=0}
   window.__thSwallow=true;setTimeout(()=>{window.__thSwallow=false},150);
   const commit=Math.abs(d.f-d.f0)>.5,to=commit?1-d.f0:d.f0;
   await thTween(d.st,d.f,to,120+420*Math.abs(to-d.f));await thFinish(d.st,commit)};

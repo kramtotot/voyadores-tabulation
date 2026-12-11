@@ -519,7 +519,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 ::view-transition-group(root){animation-duration:600s}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){opacity:1}
-::view-transition-new(root){opacity:var(--vtp,0)}
+::view-transition-new(root){opacity:0}
 ::view-transition-group(thsw){animation:none}
 ::view-transition-old(thsw){display:none}
 ::view-transition-new(thsw){animation:none;opacity:1}
+
+.thsw .thk{will-change:transform}
