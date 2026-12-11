@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v106';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v107';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -498,7 +498,7 @@ function summaryView(){
   const years=archYears(),sel=S.sumYear&&S.archive[S.sumYear]?String(S.sumYear):null;
   const yDef=sel||new Date().getFullYear();
   const top=`<div class="panel no-print"><div class="head"><div><h2>Yearly summary</h2><p>Save each year's final results here. They stay after you clear the scores for the next event.</p></div></div>
-    <div class="row"><div class="field" style="width:130px"><label for="sumy">Year</label><input type="number" id="sumy" min="2000" max="2100" value="${yDef}"></div>
+    <div class="row yrow"><div class="field" style="width:130px"><label for="sumy">Year</label><input type="number" id="sumy" min="2000" max="2100" value="${yDef}"></div>
     <button class="btn pri" data-act="savearchive"${S.cfg?'':' disabled'}>Save current results to this year</button></div>
     <p class="hint" style="margin-top:8px">${S.cfg?'If the year was already saved, it is replaced.':'Load the score sheet in Tabulation Setup first.'}</p></div>`;
   const all=years.length?`<div class="panel no-print"><div class="head"><div><h2>All years</h2><p>Select a year to see its full results.</p></div></div>
