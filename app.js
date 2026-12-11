@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v99';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v100';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -334,8 +334,8 @@ function dlInfo(s){
     if(S.cat==='final'){
       if(S.fall)return{cat:mkDl('all',L)};
       return{fin:mkDl(S.fcall?'all':'one',L)}}
-    return{cat:mkDl('all',`Download ${catName(S.cat)} Category Scoresheets`,'y'),sub:mkDl('one',`Download ${catName(S.cat)} ${SUBN[S.sub]}`,'sub')}}
-  if(['elem','hs'].includes(S.atab)&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.atab)} Category Scoresheets`,'y'),sub:mkDl('one',`Download ${catName(S.atab)} ${SUBN[S.asub]}`,'sub')};
+    return{cat:mkDl('all',`Download ${catName(S.cat)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.cat)} ${SUBN[S.sub]}`,'sub')}}
+  if(['elem','hs'].includes(S.atab)&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.atab)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.atab)} ${SUBN[S.asub]}`,'sub')};
   if(S.atab==='jsheet'&&S.cfg)return{cat:mkDl('jall','Download all Judges Score Sheets (Elementary and Highschool)'),jsc:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets (all)`,'y'),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
