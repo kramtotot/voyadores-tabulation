@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v104';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v105';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -809,7 +809,11 @@ async function downloadPdf2(ttl,root){
     first=false});
   if(S.session.role==='admin'&&(S.atab==='elem'||S.atab==='hs'))sign(judgeList().map(j=>[j.fullName||j.username,'Judge '+j.n]).concat([['','Tabulator']]));
   if(S.session.role==='judge')sign([[(me&&(me.fullName||me.username))||'','Judge signature']]);
-  const fn='Voyadores-Tally-'+clean(ttl).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf';
+  /* judges' files end with who they are: J1_First_Last (DJ1_... for a deduction judge) */
+  let who='';
+  if(me){const nm=String(me.fullName||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    who='-'+(me.ded?'DJ'+dedNo(me):'J'+me.n)+(nm?'_'+nm:'')}
+  const fn='Voyadores-Tally-'+clean(ttl).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+who+'.pdf';
   {const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90);doc.text(COPY,W/2,H-14,{align:'center'})}}
   doc.save(fn);toast('PDF downloaded')}
 
