@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v93';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v94';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -53,9 +53,9 @@ function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try
 const curTheme=()=>document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
 applyTheme(ls.get('tally.theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 /* sliding light/dark switch: click it or drag the knob */
-const pixIcon=(rows,cls)=>{let r='';rows.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c==='X')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`})});return`<svg class="${cls}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
-const MOON=pixIcon(['...XXX..X..','.XXXX.....','XXXX......','XXXX......','XXXX......','XXXX....X.','.XXXX..XX.','..XXXXXX..','...XXXX...'],'thi moon');
-const SUN=pixIcon(['...........','.X...X...X.','..........X'.replace('X','.'),'...XXXXX...','...XXXXX...','XX.XXXXX.XX','...XXXXX...','...XXXXX...','..........X'.replace('X','.'),'.X...X...X.','...........'].map((r,i)=>i===0||i===10?'.....X.....':r),'thi sun');
+/* smooth vector icons that match the app's rounded, glowing theme */
+const MOON=`<svg class="thi moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a.5.5 0 0 0-.7-.6A9.6 9.6 0 1 0 20.8 15.3a.5.5 0 0 0-.6-.7z"/><path class="st" d="M17.2 3.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg>`;
+const SUN=`<svg class="thi sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><g class="rays" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"/></g></svg>`;
 const themeBtn=cls=>`<button class="thsw ${cls||''}" data-act="theme" role="switch" aria-checked="${curTheme()==='dark'}" aria-label="Dark mode" title="Click or drag to switch light / dark"><span class="thk">${MOON}${SUN}</span></button>`;
 function setTheme(t){ls.set('tally.theme',t);applyTheme(t);document.querySelectorAll('.thsw').forEach(b=>b.setAttribute('aria-checked',String(t==='dark')))}
 {let dr=null;

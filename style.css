@@ -516,3 +516,14 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .logintools{align-items:flex-end}
 .logintools .btn{align-self:stretch}
 @media (prefers-reduced-motion:reduce){.thsw .thk,.thsw .thi{transition:none}}
+
+/* v94: smooth vector moon / sun instead of pixels */
+.thsw .thi{width:68%;height:68%;shape-rendering:auto}
+.thsw .moon{fill:currentColor;filter:drop-shadow(0 0 4px rgba(170,190,255,.9))}
+.thsw .sun{filter:drop-shadow(0 0 4px rgba(255,170,30,.85))}
+.thsw .sun .rays{transform-origin:12px 12px;transition:transform .8s cubic-bezier(.3,1.35,.5,1)}
+:root[data-theme="light"] .thsw .sun .rays{transform:rotate(90deg)}
+:root[data-theme="dark"] .thsw .moon{color:#eef1ff}
+:root[data-theme="light"] .thsw .sun{color:#e8890c}
+:root[data-theme="light"] .thsw .sun circle{fill:#ffb52e}
+:root[data-theme="light"] .thsw .sun .rays{stroke:#f0a020}
