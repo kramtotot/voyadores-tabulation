@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v96';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v97';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -81,7 +81,7 @@ async function thFinish(st,commit){
   setTheme(commit?st.target:st.s);TH.busy=false}
 async function thClick(){
   if(TH.busy)return;TH.busy=true;
-  const st=thBegin();await thTween(st,st.f0,1-st.f0,560);await thFinish(st,true)}
+  const st=thBegin();await thTween(st,st.f0,1-st.f0,360);await thFinish(st,true)}
 {
  document.addEventListener('pointerdown',e=>{const sw=e.target.closest&&e.target.closest('.thsw');if(!sw||TH.busy)return;
   const k=sw.querySelector('.thk'),travel=sw.offsetWidth-k.offsetWidth-6,f0=curTheme()==='dark'?0:1;
