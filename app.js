@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v102';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v103';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -178,7 +178,7 @@ function judgeTotal(j,c,d,g){let t=0,any=false;critOf(S.judges[j],d).forEach((_,
 function avgCrit(c,d,g,ci){const vs=judgeList().filter(j=>does(j,d)).map(j=>cell(j.id,c,d,g,ci)).filter(v=>v);return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:0}
 function dedPts(c,d,g){const m=(S.deds[`${c}__${d}`]||{}).d||{};const row=m[g]||{};return (S.cfg.deductions[d]||[]).reduce((a,it)=>a+(row[it.id]?(+it.pts||0):0),0)}
 /* with several deduction judges the points taken off are their average (judges who entered nothing are left out) */
-function jdedPts(c,d,g){const ts=dedJudges().map(dj=>judgeTotal(dj.id,c,d,g)).filter(v=>v!==null);return ts.length?ts.reduce((x,y)=>x+y,0)/ts.length:0}
+function jdedPts(c,d,g){const ts=dedJudges().filter(dj=>does(dj,d)).map(dj=>judgeTotal(dj.id,c,d,g)).filter(v=>v!==null);return ts.length?ts.reduce((x,y)=>x+y,0)/ts.length:0}
 function danceFinal(c,d,g){const sub=crit(d).reduce((a,_,ci)=>a+avgCrit(c,d,g,ci),0);const ded=dedPts(c,d,g)+jdedPts(c,d,g);return{sub,ded,final:Math.max(0,sub-ded)}}
 function table(c,d){const rows=[];for(let g=1;g<=nG(c);g++){const f=danceFinal(c,d,g);rows.push({g,avgs:crit(d).map((_,ci)=>avgCrit(c,d,g,ci)),...f})}const all=rows.map(r=>r.final);rows.forEach(r=>r.rank=rankIn(all,r.final));return rows}
 function overall(c){const st=table(c,'street'),pl=table(c,'pilgrims');const rows=st.map((s,i)=>({g:s.g,street:s.final,pilgrims:pl[i].final,total:s.final+pl[i].final}));const all=rows.map(r=>r.total);rows.forEach(r=>r.rank=rankIn(all,r.total));return rows}
@@ -682,11 +682,22 @@ function judgesView(){
    <td><div class="row" style="justify-content:center"><button class="btn sm" data-act="releasekeep" data-v="${j.id}" ${j.claimedBy?'':'disabled'} title="Let another device sign in. Scores and name are kept.">Release</button><button class="btn sm bad" data-act="release" data-v="${j.id}" title="Let another device sign in and clear this judge's scores and name.">Release &amp; clear</button><button class="btn sm bad" data-act="deljudge" data-v="${j.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>
   <p class="hint">Judges with a box unticked do not see that dance and are left out of its average. Each account gets a random password. Give every judge their own username and password. Edit a field and leave it to save.</p>`:`<div class="empty">No judge accounts yet. Enter how many judges can join and press Create accounts.</div>`}</div>
   ${S.msg?`<div class="msg warn">${esc(S.msg)}</div>`:''}${dedJudgePanel()}`}
+const dedNo=j=>j.id==='jd'?1:(+String(j.id).slice(2)||1);
 function dedJudgePanel(){
   const djs=dedJudges();
   const inp=(v,at,w,lab)=>`<input class="jin" type="text" value="${esc(v)}" ${at} style="width:${w}px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px" aria-label="${lab}">`;
-  return`<div class="panel"><div class="head"><div><h2>Deduction judge${djs.length>1?'s':''}</h2><p>Extra accounts that only enter the Judge Deduction Criteria (set in Tabulation Setup). They are not part of the judges' averages.${djs.length>1?' With more than one, the points deducted are the average of their entries.':''}</p></div>${djs.length?'<button class="btn" data-act="makeded">+ Add more judge</button>':'<button class="btn pri" data-act="makeded">Create deduction judge</button>'}</div>
-  ${djs.length?`<div class="scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Password</th><th>Status</th><th>Entries</th><th></th></tr></thead><tbody>${djs.map(dj=>`<tr><td style="text-align:left">${dj.fullName?esc(dj.fullName):'<span class="hint">not entered</span>'}</td><td>${inp(dj.username,`data-ju="${dj.id}"`,130,'Deduction judge username')}</td><td>${inp(pwOf(dj),`data-jp="${dj.id}"`,100,'Deduction judge password')}</td><td>${dj.claimedBy?'<span class="pill bad">In use</span>':'<span class="pill ok">Available</span>'}</td><td class="num">${countScores(dj.id)}</td><td><div class="row" style="justify-content:center"><button class="btn sm" data-act="releasekeep" data-v="${dj.id}" ${dj.claimedBy?'':'disabled'}>Release</button><button class="btn sm bad" data-act="release" data-v="${dj.id}">Release &amp; clear</button><button class="btn sm bad" data-act="deljudge" data-v="${dj.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+  return`<div class="panel"><div class="head"><div><h2>Deduction judge${djs.length>1?'s':''}</h2><p>Extra accounts that only enter the Judge Deduction Criteria (set in Tabulation Setup). They are not part of the judges' averages.${djs.length>1?' With more than one, the points deducted are the average of their entries.':''}</p></div>
+    <div class="row"><div class="field" style="width:110px"><label for="djn">Judges</label><input type="number" id="djn" min="1" max="30" value="${Math.max(djs.length,1)}"></div><button class="btn pri" data-act="makeded" style="align-self:end">Create accounts</button>${djs.length?'<button class="btn" data-act="addded" style="align-self:end">+ Add more judge</button>':''}</div></div>
+  ${djs.length?`<div class="row" style="margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)"><div class="field" style="width:160px"><label for="dns">Street Dance judges</label><input type="number" id="dns" min="0" max="30" value="${djs.filter(j=>does(j,'street')).length}"></div><div class="field" style="width:160px"><label for="dnp">Pilgrims Dance judges</label><input type="number" id="dnp" min="0" max="30" value="${djs.filter(j=>does(j,'pilgrims')).length}"></div><button class="btn pri" data-act="applyded" style="align-self:end">Apply</button><span class="hint" style="flex:1;min-width:220px">Deduction judges are assigned in order. 1 and 2 means the first deduction judge scores both dances and the second scores Pilgrims Dance only. Tick the boxes below to pick different judges.</span></div>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Username</th><th>Password</th><th>Street Dance</th><th>Pilgrims Dance</th><th>Status</th><th>Entries</th><th></th></tr></thead><tbody>${djs.map(dj=>`<tr><td>${dedNo(dj)}</td><td style="text-align:left">${dj.fullName?esc(dj.fullName):'<span class="hint">not entered</span>'}</td><td>${inp(dj.username,`data-ju="${dj.id}"`,130,'Deduction judge username')}</td><td>${inp(pwOf(dj),`data-jp="${dj.id}"`,100,'Deduction judge password')}</td>
+   <td><input type="checkbox" ${does(dj,'street')?'checked':''} data-jdance="${dj.id}|street" aria-label="Deduction judge ${dedNo(dj)} scores Street Dance"></td><td><input type="checkbox" ${does(dj,'pilgrims')?'checked':''} data-jdance="${dj.id}|pilgrims" aria-label="Deduction judge ${dedNo(dj)} scores Pilgrims Dance"></td>
+   <td>${dj.claimedBy?'<span class="pill bad">In use</span>':'<span class="pill ok">Available</span>'}</td><td class="num">${countScores(dj.id)}</td><td><div class="row" style="justify-content:center"><button class="btn sm" data-act="releasekeep" data-v="${dj.id}" ${dj.claimedBy?'':'disabled'}>Release</button><button class="btn sm bad" data-act="release" data-v="${dj.id}">Release &amp; clear</button><button class="btn sm bad" data-act="deljudge" data-v="${dj.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No deduction judge yet. Enter how many and press Create accounts.</div>`}</div>`}
+async function applyDedAssign(ns,np){
+  await Promise.all(dedJudges().map(async(j,i)=>{const st=i+1<=ns,pl=i+1<=np;
+    if(!st&&does(j,'street'))await clearJudgeDance(j.id,'street');
+    if(!pl&&does(j,'pilgrims'))await clearJudgeDance(j.id,'pilgrims');
+    await db.collection('judges').doc(j.id).update({street:st,pilgrims:pl})}));
+  toast(`${ns} deduction judge(s) on Street Dance, ${np} on Pilgrims Dance`);render()}
 function scoresEntered(id){if(!S.cfg)return'';let f=0,t=0;CATS.forEach(([c])=>DANCES.forEach(([d])=>{if(!does(S.judges[id]||{},d))return;for(let g=1;g<=nG(c);g++)crit(d).forEach((_,ci)=>{t++;if(cell(id,c,d,g,ci)!==null)f++})}));return`${f} / ${t}`}
 
 function catAdmin(c){
@@ -716,8 +727,8 @@ function adminAwards(c){
   ${rows.map(r=>`<tr class="${r.rank===1?'r1':''}"><td>Group ${r.g}</td><td class="num">${r.n}</td><td class="num">${r.n?r.sum:''}</td><td class="num">${r.avg===null?'':fmt(r.avg)}</td><td class="rank">${r.rank?`<b>${r.rank}</b>`:''}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</div></div>`}
 
 function adminJDeds(c){
-  const djs=dedJudges();
   return DANCES.map(([d,dn])=>{
+    const djs=dedJudges().filter(x=>does(x,d));
     const cr=jcrit(d);
     if(!cr.length||!djs.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · Judges Deduction, ${dn}</h2></div></div><div class="empty">${!cr.length?'No judge deduction criteria yet. Add them in Tabulation Setup.':'No deduction judge yet. Create one in Judges Setup.'}</div></div>`;
     const G=Array.from({length:nG(c)},(_,k)=>k+1);
@@ -905,7 +916,16 @@ document.addEventListener('click',async e=>{
   else if(a==='loaddefaults'){await db.doc('config/main').set(defaultCfg());toast('Festival defaults loaded')}
   else if(a==='addjcrit'){(S.draft.jcrit[v]=S.draft.jcrit[v]||[]).push({n:'New criterion',max:5});render()}
   else if(a==='deljcrit'){const[k,i]=v.split('|');S.draft.jcrit[k].splice(+i,1);render()}
-  else if(a==='makeded'){const have=dedJudges(),ids=new Set(have.map(x=>x.id));let k=1;while(ids.has(k===1?'jd':'jd'+k))k++;const id=k===1?'jd':'jd'+k,un=k===1?'Deduction':'Deduction '+k;await db.collection('secrets').doc(id).set({pw:newPw()});await db.collection('judges').doc(id).set({n:0,ded:true,username:un,claimedBy:null,street:true,pilgrims:true});toast(k===1?'Deduction judge created':'Deduction judge added');render()}
+  else if(a==='makeded'){const el=document.getElementById('djn'),n=Math.max(1,Math.min(30,+(el&&el.value)||1));
+    const jobs=[];for(let k=1;k<=n;k++){const id=k===1?'jd':'jd'+k;if(!S.judges[id]){jobs.push(db.collection('secrets').doc(id).set({pw:newPw()}));jobs.push(db.collection('judges').doc(id).set({n:0,ded:true,username:k===1?'Deduction':'Deduction '+k,claimedBy:null,street:true,pilgrims:true}))}}
+    await Promise.all(jobs);toast(`${n} deduction judge account${n>1?'s':''} ready`);render()}
+  else if(a==='addded'){const ids=new Set(dedJudges().map(x=>x.id));let k=1;while(ids.has(k===1?'jd':'jd'+k))k++;const id=k===1?'jd':'jd'+k;
+    await db.collection('secrets').doc(id).set({pw:newPw()});await db.collection('judges').doc(id).set({n:0,ded:true,username:k===1?'Deduction':'Deduction '+k,claimedBy:null,street:true,pilgrims:true});toast('Deduction judge added');render()}
+  else if(a==='applyded'){
+    const ns=Math.max(0,+document.getElementById('dns').value||0),np=Math.max(0,+document.getElementById('dnp').value||0);
+    const loss=[];dedJudges().forEach((j,i)=>{[['street',ns],['pilgrims',np]].forEach(([d,n])=>{if(i+1>n&&does(j,d)){const c=countScores(j.id,d);if(c)loss.push(`${jlabel(j)} ${SUBN[d]} (${c})`)}})});
+    if(loss.length){S.confirm={text:`Applying this clears scores already entered: ${loss.join(', ')}.`,run:()=>applyDedAssign(ns,np)};render()}
+    else await applyDedAssign(ns,np)}
   else if(a==='addcrit'){S.draft.criteria[v].push({n:'New criterion',max:5});render()}
   else if(a==='adddd'){S.draft.deductions[v].push({id:'n'+Date.now().toString(36),n:'New deduction',pts:1});render()}
   else if(a==='addaward'){S.draft.awards.push({id:'a'+Date.now().toString(36),n:'New award'});render()}
