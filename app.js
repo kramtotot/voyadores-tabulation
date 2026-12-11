@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v103';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v104';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -365,7 +365,7 @@ function dlInfo(s){
   if(S.atab==='jsheet'&&S.cfg)return{cat:mkDl('jall','Download all Judges Score Sheets (Elementary and Highschool)'),jsc:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets (all)`,'y'),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
-const TABN={summary:'Summary',setup:'Tabulation Setup',printing:'Printing Setup',judges:'Judges Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
+const TABN={summary:'Summary',setup:'Tabulation Setup',judges:'Judges Setup',printing:'Printing Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
 const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Judges Deduction'};
 function viewTitle(){
   const s=S.session;if(!s)return'';
@@ -687,7 +687,7 @@ function dedJudgePanel(){
   const djs=dedJudges();
   const inp=(v,at,w,lab)=>`<input class="jin" type="text" value="${esc(v)}" ${at} style="width:${w}px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px" aria-label="${lab}">`;
   return`<div class="panel"><div class="head"><div><h2>Deduction judge${djs.length>1?'s':''}</h2><p>Extra accounts that only enter the Judge Deduction Criteria (set in Tabulation Setup). They are not part of the judges' averages.${djs.length>1?' With more than one, the points deducted are the average of their entries.':''}</p></div>
-    <div class="row"><div class="field" style="width:110px"><label for="djn">Judges</label><input type="number" id="djn" min="1" max="30" value="${Math.max(djs.length,1)}"></div><button class="btn pri" data-act="makeded" style="align-self:end">Create accounts</button>${djs.length?'<button class="btn" data-act="addded" style="align-self:end">+ Add more judge</button>':''}</div></div>
+    <div class="row"><div class="field" style="width:110px"><label for="djn">Judges</label><input type="number" id="djn" min="1" max="30" value="${Math.max(djs.length,1)}"></div><button class="btn pri" data-act="makeded" style="align-self:end">Create accounts</button></div></div>
   ${djs.length?`<div class="row" style="margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)"><div class="field" style="width:160px"><label for="dns">Street Dance judges</label><input type="number" id="dns" min="0" max="30" value="${djs.filter(j=>does(j,'street')).length}"></div><div class="field" style="width:160px"><label for="dnp">Pilgrims Dance judges</label><input type="number" id="dnp" min="0" max="30" value="${djs.filter(j=>does(j,'pilgrims')).length}"></div><button class="btn pri" data-act="applyded" style="align-self:end">Apply</button><span class="hint" style="flex:1;min-width:220px">Deduction judges are assigned in order. 1 and 2 means the first deduction judge scores both dances and the second scores Pilgrims Dance only. Tick the boxes below to pick different judges.</span></div>
   <div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Username</th><th>Password</th><th>Street Dance</th><th>Pilgrims Dance</th><th>Status</th><th>Entries</th><th></th></tr></thead><tbody>${djs.map(dj=>`<tr><td>${dedNo(dj)}</td><td style="text-align:left">${dj.fullName?esc(dj.fullName):'<span class="hint">not entered</span>'}</td><td>${inp(dj.username,`data-ju="${dj.id}"`,130,'Deduction judge username')}</td><td>${inp(pwOf(dj),`data-jp="${dj.id}"`,100,'Deduction judge password')}</td>
    <td><input type="checkbox" ${does(dj,'street')?'checked':''} data-jdance="${dj.id}|street" aria-label="Deduction judge ${dedNo(dj)} scores Street Dance"></td><td><input type="checkbox" ${does(dj,'pilgrims')?'checked':''} data-jdance="${dj.id}|pilgrims" aria-label="Deduction judge ${dedNo(dj)} scores Pilgrims Dance"></td>
