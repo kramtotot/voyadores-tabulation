@@ -525,3 +525,6 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 ::view-transition-new(thsw){animation:none;opacity:1}
 
 .thsw .thk{will-change:transform}
+
+/* v98: the category download icon on Judges Score Sheet sits on the Elementary / Highschool tab */
+.side .sidrow:has(button[data-act="jsc"]) .dlicon{width:36px!important;height:36px!important}
