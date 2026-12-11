@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v94';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v95';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -52,22 +52,47 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#2c1b5a':'#432a7a'}catch(e){}}
 const curTheme=()=>document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
 applyTheme(ls.get('tally.theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
-/* sliding light/dark switch: click it or drag the knob */
-/* smooth vector icons that match the app's rounded, glowing theme */
-const MOON=`<svg class="thi moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a.5.5 0 0 0-.7-.6A9.6 9.6 0 1 0 20.8 15.3a.5.5 0 0 0-.6-.7z"/><path class="st" d="M17.2 3.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg>`;
-const SUN=`<svg class="thi sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><g class="rays" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"/></g></svg>`;
-const themeBtn=cls=>`<button class="thsw ${cls||''}" data-act="theme" role="switch" aria-checked="${curTheme()==='dark'}" aria-label="Dark mode" title="Click or drag to switch light / dark"><span class="thk">${MOON}${SUN}</span></button>`;
-function setTheme(t){ls.set('tally.theme',t);applyTheme(t);document.querySelectorAll('.thsw').forEach(b=>b.setAttribute('aria-checked',String(t==='dark')))}
-{let dr=null;
- document.addEventListener('pointerdown',e=>{const sw=e.target.closest&&e.target.closest('.thsw');if(!sw)return;
-  const k=sw.querySelector('.thk'),travel=sw.offsetWidth-k.offsetWidth-6,dark=curTheme()==='dark';
-  dr={sw,k,travel,x0:e.clientX,base:dark?0:travel,moved:false,pos:dark?0:travel};try{sw.setPointerCapture(e.pointerId)}catch(x){}});
- document.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x0;
-  if(!dr.moved&&Math.abs(dx)>4){dr.moved=true;dr.sw.classList.add('drag')}
-  if(dr.moved){dr.pos=Math.max(0,Math.min(dr.travel,dr.base+dx));dr.k.style.transform=`translateX(${dr.pos}px)`}});
- const end=()=>{if(!dr)return;const d=dr;dr=null;d.sw.classList.remove('drag');
-  if(d.moved){d.k.style.transform='';window.__thSwallow=true;setTimeout(()=>{window.__thSwallow=false},120);
-   const t=d.pos>d.travel/2?'light':'dark';if(t!==curTheme())setTheme(t)}};
+/* sliding light/dark switch: click it or drag the knob. The moon morphs into the sun and the whole page fades between themes in step with the knob. */
+const THI=`<svg class="thi" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="thmask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="44" height="44"><rect x="-10" y="-10" width="44" height="44" fill="#fff"/><circle class="cut" cx="16.4" cy="8.2" r="6.2" fill="#000"/></mask></defs><g class="rays" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 2.2v2.3M12 19.5v2.3M2.2 12h2.3M19.5 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M5.1 18.9l1.6-1.6M17.3 6.7l1.6-1.6"/></g><circle class="disc" cx="12" cy="12" r="6.6" mask="url(#thmask)"/><path class="st" d="M19 2.6l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg>`;
+const themeBtn=cls=>`<button class="thsw ${cls||''}" data-act="theme" role="switch" aria-checked="${curTheme()==='dark'}" aria-label="Dark mode" title="Click or drag to switch light / dark" style="--f:${curTheme()==='dark'?0:1}"><span class="thk">${THI}</span></button>`;
+function setTheme(t){ls.set('tally.theme',t);applyTheme(t);document.querySelectorAll('.thsw').forEach(b=>{b.setAttribute('aria-checked',String(t==='dark'));b.style.setProperty('--f',t==='dark'?0:1)})}
+const TH={busy:false,drag:null};
+const thVT=()=>!!document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function thBegin(){
+  const s=curTheme(),target=s==='dark'?'light':'dark',st={s,target,vt:null,f0:s==='dark'?0:1};
+  if(thVT()){
+    document.documentElement.style.setProperty('--vtp','0');
+    try{st.vt=document.startViewTransition(()=>{applyTheme(target)});st.vt.finished.catch(()=>{})}catch(e){st.vt=null}
+  }
+  if(!st.vt)applyTheme(target);
+  return st}
+function thSet(st,f){
+  const sw=document.querySelector('.thsw');if(sw)sw.style.setProperty('--f',f);
+  if(st.vt)document.documentElement.style.setProperty('--vtp',st.s==='dark'?f:1-f)}
+const thTween=(st,from,to,ms)=>new Promise(res=>{const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;thSet(st,from+(to-from)*e);k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});
+async function thFinish(st,commit){
+  if(st.vt){
+    try{await st.vt.updateCallbackDone}catch(e){}
+    if(!commit)applyTheme(st.s);
+    try{st.vt.skipTransition()}catch(e){}
+    document.documentElement.style.removeProperty('--vtp')}
+  else if(!commit)applyTheme(st.s);
+  setTheme(commit?st.target:st.s);TH.busy=false}
+async function thClick(){
+  if(TH.busy)return;TH.busy=true;
+  const st=thBegin();await thTween(st,st.f0,1-st.f0,760);await thFinish(st,true)}
+{
+ document.addEventListener('pointerdown',e=>{const sw=e.target.closest&&e.target.closest('.thsw');if(!sw||TH.busy)return;
+  const k=sw.querySelector('.thk'),travel=sw.offsetWidth-k.offsetWidth-6,f0=curTheme()==='dark'?0:1;
+  TH.drag={sw,travel,x0:e.clientX,f0,f:f0,moved:false,st:null};try{sw.setPointerCapture(e.pointerId)}catch(x){}});
+ document.addEventListener('pointermove',e=>{const d=TH.drag;if(!d)return;const dx=e.clientX-d.x0;
+  if(!d.moved&&Math.abs(dx)>4){d.moved=true;TH.busy=true;d.st=thBegin()}
+  if(d.moved){d.f=Math.max(0,Math.min(1,d.f0+dx/d.travel));thSet(d.st,d.f)}});
+ const end=async()=>{const d=TH.drag;if(!d)return;TH.drag=null;
+  if(!d.moved)return;
+  window.__thSwallow=true;setTimeout(()=>{window.__thSwallow=false},150);
+  const commit=Math.abs(d.f-d.f0)>.5,to=commit?1-d.f0:d.f0;
+  await thTween(d.st,d.f,to,120+420*Math.abs(to-d.f));await thFinish(d.st,commit)};
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
 let device=ls.get('tally.device');
 if(!device){device='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('tally.device',device)}
@@ -829,7 +854,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
   else if(a==='download'){await downloadPdf(v==='all')}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
-  else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}setTheme(curTheme()==='dark'?'light':'dark')}
+  else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
   else if(a==='install'){installApp()}
   else if(a==='logo'){if(S.intro!=='off')return;const ph=document.querySelector('.ina .lg'),lg=document.querySelector('.login');if(!ph||!lg)return;
     S.intro='back';const t=ph.getBoundingClientRect();
