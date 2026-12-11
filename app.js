@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v98';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v99';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -334,9 +334,9 @@ function dlInfo(s){
     if(S.cat==='final'){
       if(S.fall)return{cat:mkDl('all',L)};
       return{fin:mkDl(S.fcall?'all':'one',L)}}
-    return{cat:mkDl('all',`Download ${catName(S.cat)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.cat)} ${SUBN[S.sub]}`,'sub')}}
-  if(['elem','hs'].includes(S.atab)&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.atab)} Category Scoresheets`),sub:mkDl('one',`Download ${catName(S.atab)} ${SUBN[S.asub]}`,'sub')};
-  if(S.atab==='jsheet'&&S.cfg)return{jsc:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets (all)`),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
+    return{cat:mkDl('all',`Download ${catName(S.cat)} Category Scoresheets`,'y'),sub:mkDl('one',`Download ${catName(S.cat)} ${SUBN[S.sub]}`,'sub')}}
+  if(['elem','hs'].includes(S.atab)&&S.cfg)return{cat:mkDl('all',`Download ${catName(S.atab)} Category Scoresheets`,'y'),sub:mkDl('one',`Download ${catName(S.atab)} ${SUBN[S.asub]}`,'sub')};
+  if(S.atab==='jsheet'&&S.cfg)return{cat:mkDl('jall','Download all Judges Score Sheets (Elementary and Highschool)'),jsc:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets (all)`,'y'),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
 const TABN={summary:'Summary',setup:'Tabulation Setup',printing:'Printing Setup',judges:'Judges Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
@@ -710,20 +710,20 @@ function loadLib(src){return new Promise((res,rej)=>{const e=document.createElem
 async function pdfLibs(){
   if(!(window.jspdf&&window.jspdf.jsPDF))await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   if(!(window.jspdf&&window.jspdf.jsPDF.API.autoTable))await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}
-async function downloadPdf(all){
+async function downloadPdf(all,both){
   const s0=S.session;
   all=!!all&&(s0.role==='judge'||(s0.role==='admin'&&(S.atab==='elem'||S.atab==='hs'||S.atab==='jsheet')));
   const cat=s0.role==='judge'?S.cat:S.atab==='jsheet'?S.jsc:S.atab;
   const jsh=s0.role==='admin'&&S.atab==='jsheet';
   const fin=s0.role==='judge'&&S.cat==='final';
   const fc=(S.share&&S.share.cats&&S.share.cats[S.fcat])?S.fcat:'elem';
-  const ttl=all?(jsh?`Judges Score Sheets · ${catName(S.jsc)} Category · All`:fin?(S.fall?'Overall Final Score · All':`Overall Final Score · ${catName(fc)} Category`):`${catName(cat)} Category · All`):viewTitle();
+  const ttl=all?(jsh?(both?'Judges Score Sheets · All Categories':`Judges Score Sheets · ${catName(S.jsc)} Category · All`):fin?(S.fall?'Overall Final Score · All':`Overall Final Score · ${catName(fc)} Category`):`${catName(cat)} Category · All`):viewTitle();
   let host=null;
   try{
     if(all||jsh){   /* Judges Score Sheet: always build exactly the sheets asked for, never scrape the page */
       host=document.createElement('div');host.style.cssText='position:absolute;left:-99999px;top:0;width:1200px';
       const jid=s0.id,jme=S.judges[jid]||{};
-      const parts=jsh?(all?['street','pilgrims','awards']:[S.jsd]).flatMap(d=>judgeList().filter(j=>d==='awards'||does(j,d)).map(j=>d==='awards'?jsAwards(j,cat):jsSheet(j,cat,d))):fin?CATS.filter(([k])=>S.share&&S.share.cats&&S.share.cats[k]&&(S.fall||k===fc)).flatMap(([k])=>['street','pilgrims','overall','awards','deds'].map(sb=>snapView(S.share,k,sb,''))):s0.role==='judge'?[...(does(jme,'street')?[judgeSheet(jid,cat,'street')]:[]),...(does(jme,'pilgrims')?[judgeSheet(jid,cat,'pilgrims')]:[]),judgeOverall(jid,cat),judgeAwards(jid,cat)]
+      const parts=jsh?(both?CATS.map(([k])=>k):[cat]).flatMap(ck=>(all?['street','pilgrims','awards']:[S.jsd]).flatMap(d=>judgeList().filter(j=>d==='awards'||does(j,d)).map(j=>d==='awards'?jsAwards(j,ck):jsSheet(j,ck,d)))):fin?CATS.filter(([k])=>S.share&&S.share.cats&&S.share.cats[k]&&(S.fall||k===fc)).flatMap(([k])=>['street','pilgrims','overall','awards','deds'].map(sb=>snapView(S.share,k,sb,''))):s0.role==='judge'?[...(does(jme,'street')?[judgeSheet(jid,cat,'street')]:[]),...(does(jme,'pilgrims')?[judgeSheet(jid,cat,'pilgrims')]:[]),judgeOverall(jid,cat),judgeAwards(jid,cat)]
         :[adminDance(cat,'street'),adminDance(cat,'pilgrims'),adminOverall(cat),adminAwards(cat),adminDeds(cat),adminJDeds(cat)];
       host.innerHTML=parts.join('');document.body.appendChild(host);
       host.querySelectorAll('table[data-sheet]').forEach(t=>{const[c,d]=t.dataset.sheet.split('|');refreshSheet(c,d,host)})}
@@ -854,7 +854,7 @@ document.addEventListener('click',async e=>{
     try{await db.collection('archive').doc(String(v)).delete();toast(`${v} deleted`)}catch(err){console.warn(err)}}
   else if(a==='hdrpick'){S.hslot=+v;const fi=document.getElementById('hdrfile');if(fi)fi.click()}
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
-  else if(a==='download'){await downloadPdf(v==='all')}
+  else if(a==='download'){await downloadPdf(v==='all'||v==='jall',v==='jall')}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
   else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
   else if(a==='install'){installApp()}

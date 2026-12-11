@@ -528,3 +528,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 /* v98: the category download icon on Judges Score Sheet sits on the Elementary / Highschool tab */
 .side .sidrow:has(button[data-act="jsc"]) .dlicon{width:36px!important;height:36px!important}
+
+/* v99: yellow download icon on the Elementary / Highschool category titles */
+.side .sidrow>.dlicon.y,.side2 .sidrow>.dlicon.y{width:36px!important;height:36px!important;color:#8a5a00!important;border-color:rgba(200,150,0,.6)!important;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,206,40,.38))!important;box-shadow:0 3px 10px rgba(200,150,0,.25)}
+:root[data-theme="dark"] .side .sidrow>.dlicon.y{color:#ffe36a!important;border-color:#ffe36a!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,201,14,.22))!important;box-shadow:0 0 12px rgba(255,201,14,.65),inset 0 0 8px rgba(255,201,14,.25)!important}
