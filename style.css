@@ -579,3 +579,13 @@ table:has(.acts) input.jin[data-jp]{width:96px!important}
 .btn:not(:disabled):hover,button.btn:not(:disabled):hover,.hbox:hover{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(168,85,247,.35),0 0 16px rgba(168,85,247,.4)!important}
 :root[data-theme="dark"] .btn:not(:disabled):hover,:root[data-theme="dark"] button.btn:not(:disabled):hover,:root[data-theme="dark"] .hbox:hover{box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.5),0 0 22px rgba(168,85,247,.5)!important}
 .btn:disabled:hover{box-shadow:none!important}
+/* v112: slimmer name bar; empty name box flickers/glows to attract attention */
+.jnamebar{padding:10px 14px!important}
+.jnamebar .row{margin:0}
+#jname{width:100%}
+@keyframes nmglow{0%,100%{box-shadow:0 0 0 1px rgba(168,85,247,.35),0 0 6px rgba(168,85,247,.25);border-color:rgba(168,85,247,.6)}
+ 50%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 18px rgba(168,85,247,.9);border-color:#fff}}
+@keyframes nmflick{0%,100%{opacity:.45}10%{opacity:1}18%{opacity:.35}26%{opacity:1}45%{opacity:.8}60%{opacity:.4}75%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+ #jname:placeholder-shown:not(:focus){animation:nmglow 1.6s ease-in-out infinite}
+ #jname:placeholder-shown:not(:focus)::placeholder{animation:nmflick 1.6s linear infinite;color:var(--ink);font-weight:600}}

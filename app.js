@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v111';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v112';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -396,7 +396,7 @@ function judgeView(){
   const sub=S.sub;
   const shareOn=sharedOn();if(S.cat==='final'&&!shareOn)S.cat='elem';
   const me=S.judges[j]||{};
-  return`<div class="panel no-print" style="margin-bottom:16px"><div class="row"><div class="field" style="flex:1;min-width:230px"><label for="jname">Your name</label><input id="jname" data-jname value="${esc(me.fullName||'')}" placeholder="Type your full name" autocomplete="name"></div></div></div>
+  return`<div class="panel no-print jnamebar" style="margin-bottom:16px"><div class="row"><div class="field" style="flex:1;min-width:230px"><input id="jname" data-jname aria-label="Your name" value="${esc(me.fullName||'')}" placeholder="Type your full name" autocomplete="name"></div></div></div>
 <div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>Overall Final Score</button>`:''}</nav><div class="main">
   ${S.cat==='final'?finalView():`<div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="sub" data-v="${k}">${n}</button>`).join('')}</div>
   ${sub==='street'||sub==='pilgrims'?judgeSheet(j,S.cat,sub):sub==='overall'?judgeOverall(j,S.cat):judgeAwards(j,S.cat)}`}</div></div>`}
