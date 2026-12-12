@@ -589,3 +589,5 @@ table:has(.acts) input.jin[data-jp]{width:96px!important}
 @media (prefers-reduced-motion:no-preference){
  #jname:placeholder-shown:not(:focus){animation:nmglow 1.6s ease-in-out infinite}
  #jname:placeholder-shown:not(:focus)::placeholder{animation:nmflick 1.6s linear infinite;color:var(--ink);font-weight:600}}
+/* v115: phone chip rows keep the glide ghost positioned inside the bar */
+@media (max-width:900px){.shell>.side,.shell>.side.side2{position:relative!important}.side .glide{display:inline-flex!important;transform-origin:0 0}}
