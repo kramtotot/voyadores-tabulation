@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v113';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v114';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -984,8 +984,8 @@ document.addEventListener('input',e=>{
     const[g,ci]=t.dataset.cell.split('|');const c=S.cat,d=S.sub,j=S.session.id,max=+t.dataset.max;
     if(!does(S.judges[j]||{},d))return;
     let val=t.value===''?null:+t.value;
-    if(val!==null&&(val<0||val>max||isNaN(val))){t.classList.add('bad');return}
-    t.classList.remove('bad');
+    if(val!==null&&(val<0||val>max||isNaN(val))){t.value='';val=null;t.classList.add('bad');setTimeout(()=>t.classList.remove('bad'),700)}
+    else t.classList.remove('bad');
     const id=sid(j,c,d);
     const doc=S.scores[id]||(S.scores[id]={judge:j,cat:c,dance:d,v:{}});
     doc.v[g]=doc.v[g]||{};if(val===null)delete doc.v[g][ci];else doc.v[g][ci]=val;
