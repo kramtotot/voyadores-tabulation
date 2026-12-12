@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v112';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v113';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -404,7 +404,7 @@ function judgeView(){
 function judgeSheet(j,c,d){
   const jd=!!(S.judges[j]||{}).ded,cr=critOf(S.judges[j],d),n=nG(c),w=S.cfg.weights[d],mx=cr.reduce((a,x)=>a+(+x.max||0),0);
   if(jd&&!cr.length)return`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]} · Performance Deduction</h2></div></div><div class="empty">The tabulator has not added deduction criteria yet.</div></div>`;
-  let h=`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]}${jd?' · Performance Deduction':''}</h2></div><span class="pill">${jd?'Comes off the final score':w+'% of total'}</span></div>
+  let h=`<div class="panel"><div class="head"><div><h2>${catName(c)} · ${DANCES.find(x=>x[0]===d)[1]}${jd?' · Performance Deduction':' · Competition'}</h2></div><span class="pill">${jd?'Comes off the final score':w+'% of total'}</span></div>
   <div class="scroll"><table data-sheet="${c}|${d}"><thead><tr><th>Group</th>${cr.map(x=>`<th>${esc(x.n)} <span class="mono">(${jd?'max '+x.max:x.max+'%'})</span></th>`).join('')}<th>${jd?'Total deducted':'Final Score'}<br><span class="mono">/ ${mx}</span></th>${jd?'':'<th>Rank</th>'}</tr></thead><tbody>`;
   for(let g=1;g<=n;g++){
     h+=`<tr data-g="${g}"><td>Group ${g}</td>${cr.map((x,ci)=>{const v=cell(j,c,d,g,ci);return`<td><input type="number" inputmode="decimal" min="0" max="${x.max}" step="0.5" value="${v===null?'':v}" data-cell="${g}|${ci}" data-max="${x.max}" aria-label="Group ${g}, ${esc(x.n)}"></td>`}).join('')}<td class="tot num" data-tot></td>${jd?'':'<td class="rank" data-rank></td>'}</tr>`}
