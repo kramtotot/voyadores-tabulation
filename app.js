@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v120';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v121';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -118,7 +118,13 @@ const fmt=n=>(Math.round(n*100)/100).toFixed(2);
 const IS_WEB=/^https?:$/.test(location.protocol);
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true}catch(e){return false}};
 let installed=isStandalone();
-try{const vm=document.querySelector('meta[name=viewport]');if(vm&&!/minimum-scale/.test(vm.content))vm.content=vm.content+',minimum-scale=1'}catch(e){}
+/* Phones in portrait (browser or installed app) must always use the phone layout, never a zoomed-out desktop one */
+const fixVP=()=>{try{const vm=document.querySelector('meta[name=viewport]');if(!vm)return;
+  const sw=Math.min(screen.width,screen.height),portrait=(screen.orientation?screen.orientation.type.indexOf('portrait')===0:innerHeight>=innerWidth);
+  const base='width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover';
+  const want=(sw<=700&&portrait)?('width='+sw+',initial-scale=1,minimum-scale=1,viewport-fit=cover'):base;
+  if(vm.content!==want)vm.content=want}catch(e){}};
+fixVP();addEventListener('orientationchange',()=>setTimeout(fixVP,150));addEventListener('resize',()=>setTimeout(fixVP,150));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ip=e;if(S.ready!==undefined)softRender()});
 window.addEventListener('appinstalled',()=>{installed=true;window.__ip=null;toast('App installed.');softRender()});
 const canInstall=()=>IS_WEB&&!installed&&S.mode!=='claude';
