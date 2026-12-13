@@ -604,3 +604,12 @@ html:root[data-theme="dark"] .side.side2 button.vsub.vsub[aria-current="page"]{b
 html:root .side.side2 button.vsub.vsub[data-act="jsd"][aria-current="page"]{border-left:4px solid #ef4444!important}
 html:root[data-theme="dark"] .side.side2 button.vsub.vsub[data-act="jsd"][aria-current="page"]{border-left-color:#ff8a8a!important}
 html:root[data-theme] .side.side2 button.glidehold.glidehold.glidehold.glidehold[aria-current]{border-left-color:transparent!important}
+/* v127: no grey/blue tap-flash box on phones when a tab is tapped */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important}
+.side button,.tabs button,button{touch-action:manipulation;-webkit-touch-callout:none}
+.side button:focus:not(:focus-visible){outline:none}
+/* v128: on touch screens a tapped tab must not flash a grey/blue hover or pressed box before the glide */
+@media (hover:none),(pointer:coarse){
+ .side button:not([aria-current="page"]):hover,.side button:not([aria-current="page"]):active,.side button:not([aria-current="page"]):focus{background:transparent!important;box-shadow:none!important;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:none!important}
+ .side .sidrow>.dlicon:hover,.side .sidrow>.dlicon:active{transform:none!important}
+}
