@@ -589,3 +589,8 @@ table:has(.acts) input.jin[data-jp]{width:96px!important}
 @media (prefers-reduced-motion:no-preference){
  #jname:placeholder-shown:not(:focus){animation:nmglow 1.6s ease-in-out infinite}
  #jname:placeholder-shown:not(:focus)::placeholder{animation:nmflick 1.6s linear infinite;color:var(--ink);font-weight:600}}
+/* v119: on phones nothing may widen the page (stops the installed app zooming out) */
+@media (max-width:900px){
+ body{overflow-x:clip}
+ .glide{max-width:100vw}
+}
