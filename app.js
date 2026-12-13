@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v119';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v114';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -307,19 +307,17 @@ function sideGlide(){
       const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
       const g={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height};
       const old=window.__sg[key];window.__sg[key]=g;
-      if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
+      if(reduce||!old||!b.animate||Math.abs(old.t-g.t)<2||Math.abs(old.t-g.t)>900)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
-      const ph=window.innerWidth<=900;
-      if(ph)gh.style.cssText=`position:fixed;left:${br.left}px;top:${br.top}px;width:${br.width}px;height:${br.height}px;margin:0;pointer-events:none;z-index:50;opacity:.96`;
-      else gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
-      const op=nav.style.position;if(!ph&&getComputedStyle(nav).position==='static')nav.style.position='relative';(ph?document.body:nav).appendChild(gh);b.classList.add('glidehold');
-      const dy=old.t-g.t,dx=old.l-g.l,dh=old.h/g.h,dw=old.w/g.w;gh.style.transformOrigin='0 0';
+      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
+      nav.appendChild(gh);b.classList.add('glidehold');
+      const dy=old.t-g.t,dh=old.h/g.h;
       const an=gh.animate([
-        {transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})`,offset:0},
-        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${dw+(1-dw)*.45},${Math.abs(dy)>2?1.15:1})`,offset:.45},
-        {transform:'translate(0,0) scale(1,1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
-      const done=()=>{gh.remove();b.classList.remove('glidehold');nav.style.position=op};
+        {transform:`translateY(${dy}px) scaleY(${dh})`,offset:0},
+        {transform:`translateY(${dy*.45}px) scaleY(${1.22})`,offset:.45},
+        {transform:'translateY(0) scaleY(1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
+      const done=()=>{gh.remove();b.classList.remove('glidehold')};
       an.onfinish=done;an.oncancel=done;
     })})}
 
