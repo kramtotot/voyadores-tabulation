@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v123';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v124';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -331,12 +331,12 @@ function sideGlide(){
       if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
-      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
+      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px!important;min-width:${g.w}px!important;height:${g.h}px!important;margin:0;pointer-events:none;z-index:0`;
       const op=nav.style.position;if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.appendChild(gh);b.classList.add('glidehold');
-      const dy=old.t-g.t,dx=old.l-g.l,dh=old.h/g.h,dw=old.w/g.w;gh.style.transformOrigin='0 0';
+      const dy=old.t-g.t,dx=old.l-g.l,dh=1,dw=1;gh.style.transformOrigin='0 0';
       const an=gh.animate([
         {transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})`,offset:0},
-        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${dw+(1-dw)*.45},${Math.abs(dy)>2?1.15:1})`,offset:.45},
+        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${Math.abs(dx)>2?1.12:1},${Math.abs(dy)>2?1.12:1})`,offset:.45},
         {transform:'translate(0,0) scale(1,1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
       const done=()=>{gh.remove();b.classList.remove('glidehold');nav.style.position=op};
       an.onfinish=done;an.oncancel=done;
@@ -616,7 +616,7 @@ function setupView(){
   const d=S.draft||(S.draft=JSON.parse(JSON.stringify(S.cfg)));
   const critTable=k=>{const dn=SUBN[k];return`<div class="panel"><div class="head"><div><h2>${dn}</h2><p>Criteria are the most points a judge can give. Deductions come off a contingent's final score.</p></div>
     <span class="pill" data-sum="${k}"></span></div>
-    <div class="row" style="margin-bottom:14px"><div class="field" style="width:170px"><label for="w-${k}">Share of total score (%)</label><input type="number" id="w-${k}" min="0" max="100" value="${d.weights[k]}" data-w="${k}"></div></div>
+    <div class="row" style="margin-bottom:14px"><div class="field" style="width:auto;min-width:170px"><label for="w-${k}" style="white-space:nowrap">Share of total score (%)</label><input type="number" id="w-${k}" min="0" max="100" value="${d.weights[k]}" data-w="${k}"></div></div>
     <h3 class="sect">Criteria</h3>
     <div class="scroll"><table class="crit bordered"><thead><tr><th style="text-align:left">Criterion</th><th>Percentage</th><th></th></tr></thead><tbody>
     ${d.criteria[k].map((x,i)=>`<tr><td><input type="text" value="${esc(x.n)}" data-cn="${k}|${i}" aria-label="Criterion name"></td><td><input type="number" min="0" step="0.5" value="${x.max}" data-cm="${k}|${i}" aria-label="Percentage"></td><td><button class="btn sm bad" data-act="delcrit" data-v="${k}|${i}">Remove</button></td></tr>`).join('')}
