@@ -596,3 +596,10 @@ table:has(.acts) input.jin[data-jp]{width:96px!important}
 }
 /* v122: forced-phone fallback (zoomed wide layout): vw units are not zoomed, so correct the full-bleed banner */
 html.fp .bar{margin-inline:calc(50% - 50vw / var(--z,1))!important;padding-inline:16px!important}
+/* v125: every selected tab gets the same little left accent as the Scores tab */
+.side.side2 button[aria-current="page"]:not(.vsub){border-left:4px solid #38bdf8!important}
+:root[data-theme="dark"] .side.side2 button[aria-current="page"]:not(.vsub){border-left-color:#7dd3fc!important}
+.side.side2 button.vsub[aria-current="page"]{border-left:4px solid #f5b400!important}
+:root[data-theme="dark"] .side.side2 button.vsub[aria-current="page"]{border-left-color:#ffd84d!important}
+.side.side2 button.vsub[data-act="jsd"][aria-current="page"]{border-left:4px solid #ef4444!important}
+:root[data-theme="dark"] .side.side2 button.vsub[data-act="jsd"][aria-current="page"]{border-left-color:#ff8a8a!important}

@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v124';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v125';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -332,7 +332,9 @@ function sideGlide(){
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
       gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px!important;min-width:${g.w}px!important;height:${g.h}px!important;margin:0;pointer-events:none;z-index:0`;
-      const op=nav.style.position;if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.appendChild(gh);b.classList.add('glidehold');
+      const op=nav.style.position;if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.appendChild(gh);
+      {const cs=getComputedStyle(b);['backgroundImage','backgroundColor','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','boxShadow','backdropFilter','webkitBackdropFilter'].forEach(p=>{const v=cs[p];if(v)gh.style.setProperty(p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important')})}
+      b.classList.add('glidehold');
       const dy=old.t-g.t,dx=old.l-g.l,dh=1,dw=1;gh.style.transformOrigin='0 0';
       const an=gh.animate([
         {transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})`,offset:0},
