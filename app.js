@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v121';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v115';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -118,13 +118,6 @@ const fmt=n=>(Math.round(n*100)/100).toFixed(2);
 const IS_WEB=/^https?:$/.test(location.protocol);
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true}catch(e){return false}};
 let installed=isStandalone();
-/* Phones in portrait (browser or installed app) must always use the phone layout, never a zoomed-out desktop one */
-const fixVP=()=>{try{const vm=document.querySelector('meta[name=viewport]');if(!vm)return;
-  const sw=Math.min(screen.width,screen.height),portrait=(screen.orientation?screen.orientation.type.indexOf('portrait')===0:innerHeight>=innerWidth);
-  const base='width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover';
-  const want=(sw<=700&&portrait)?('width='+sw+',initial-scale=1,minimum-scale=1,viewport-fit=cover'):base;
-  if(vm.content!==want)vm.content=want}catch(e){}};
-fixVP();addEventListener('orientationchange',()=>setTimeout(fixVP,150));addEventListener('resize',()=>setTimeout(fixVP,150));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ip=e;if(S.ready!==undefined)softRender()});
 window.addEventListener('appinstalled',()=>{installed=true;window.__ip=null;toast('App installed.');softRender()});
 const canInstall=()=>IS_WEB&&!installed&&S.mode!=='claude';
@@ -317,16 +310,14 @@ function sideGlide(){
       if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
-      const ph=window.innerWidth<=900;
-      if(ph)gh.style.cssText=`position:fixed;left:${br.left}px;top:${br.top}px;width:${br.width}px;height:${br.height}px;margin:0;pointer-events:none;z-index:50;opacity:.96`;
-      else gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
-      const op=nav.style.position;if(!ph&&getComputedStyle(nav).position==='static')nav.style.position='relative';(ph?document.body:nav).appendChild(gh);b.classList.add('glidehold');
+      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;margin:0;pointer-events:none;z-index:0`;
+      nav.appendChild(gh);b.classList.add('glidehold');
       const dy=old.t-g.t,dx=old.l-g.l,dh=old.h/g.h,dw=old.w/g.w;gh.style.transformOrigin='0 0';
       const an=gh.animate([
         {transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})`,offset:0},
-        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${dw+(1-dw)*.45},${Math.abs(dy)>2?1.15:1})`,offset:.45},
+        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${Math.abs(dx)>2?(1+(dw-1)*.45)*1.12:dw+(1-dw)*.45},${Math.abs(dy)>2?1.15:1})`,offset:.45},
         {transform:'translate(0,0) scale(1,1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
-      const done=()=>{gh.remove();b.classList.remove('glidehold');nav.style.position=op};
+      const done=()=>{gh.remove();b.classList.remove('glidehold')};
       an.onfinish=done;an.oncancel=done;
     })})}
 
