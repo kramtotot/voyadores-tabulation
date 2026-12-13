@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v128';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v129';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -346,7 +346,7 @@ function sideGlide(){
 
 function render(){
   if(!db){$app.innerHTML='';return}
-  document.body.classList.toggle('in',!!S.session);
+  document.body.classList.toggle('in',!!S.session);document.documentElement.classList.toggle('hs',!!S.session);
   if(!S.session){$app.innerHTML=loginView();if(window.__placeNet)window.__placeNet();return}
   const s=S.session;
   const who=s.role==='admin'?'Admin · Tabulator':(S.judges[s.id]?S.judges[s.id].username:'Judge');
