@@ -646,3 +646,25 @@ html:root[data-theme] .side.side2 button.glidehold.glidehold.glidehold.glidehold
  :root[data-theme="dark"] .side.side2 button.vsub:not([data-act="jsd"]):not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(255,216,77,.85),0 0 16px rgba(255,201,14,.5)!important}
  :root[data-theme="dark"] .side.side2 button.vsub[data-act="jsd"]:not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(255,138,138,.85),0 0 16px rgba(239,68,68,.5)!important}
 }
+/* v135: second sidebar folded into the first - the selected tab expands its pages underneath (wide screens) */
+.shell.nest{grid-template-columns:262px minmax(0,1fr)!important;grid-template-rows:auto!important}
+.shell.nest>.side{grid-column:1!important;grid-row:1!important;align-self:start}
+.shell.nest>.main{grid-column:2!important;grid-row:1!important}
+.shell.nest>.side.side2:not(.subtree){position:relative!important;top:auto!important;max-height:none!important}
+.side .subtree{position:static!important;display:flex;flex-direction:column;gap:3px;overflow:visible;
+ border:0!important;border-left:1px solid rgba(168,85,247,.38)!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;max-height:none!important;width:auto!important;top:auto!important;
+ padding:2px 0 4px 8px!important;margin:3px 0 6px 18px!important}
+.side .subtree.lvl2{margin-left:12px!important}
+.side .subtree::before,.side .subtree::after{display:none!important}
+.side .subtree .sl{height:1px;padding:0;margin:5px 4px;font-size:0;line-height:0;background:rgba(168,85,247,.22);border:0}
+.side .subtree .sl:first-child{display:none}
+.side .subtree button{font-size:13.5px;white-space:nowrap}
+.side .subtree .shareopt{font-size:12.5px;margin:4px 2px 2px}
+.side button .chev{margin-left:auto;flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .3s ease}
+.side button[aria-current="page"] .chev{transform:rotate(180deg)}
+.side .sidrow button:not(.dlicon){display:flex;align-items:center}
+/* nested page tabs keep their icy-blue look (the menu's purple rules would otherwise reach them) */
+html:root .side .subtree.lvl1 button[aria-current="page"]:not(.vsub):not(.dlicon){background:linear-gradient(180deg,#e0f4ff,#9fdcff)!important;color:#0b3a5c!important;border:1px solid rgba(255,255,255,.6)!important;border-left:4px solid #38bdf8!important;box-shadow:0 2px 10px rgba(56,189,248,.35)!important;text-shadow:none}
+html:root[data-theme="dark"] .side .subtree.lvl1 button[aria-current="page"]:not(.vsub):not(.dlicon){background:linear-gradient(180deg,rgba(125,211,252,.38),rgba(56,189,248,.18))!important;color:#fff!important;border:1px solid rgba(125,211,252,.35)!important;border-left:4px solid #7dd3fc!important;text-shadow:0 0 6px rgba(125,211,252,.8);box-shadow:0 0 16px rgba(56,189,248,.6),inset 0 0 10px rgba(56,189,248,.25)!important}
+html:root[data-theme] .side .subtree.lvl1 button.glidehold.glidehold.glidehold[aria-current]{background:none!important;box-shadow:none!important;border-color:transparent!important}
