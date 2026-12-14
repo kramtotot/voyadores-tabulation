@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v130';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v132';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -323,7 +323,7 @@ function placeDl(){
 /* glide: when another sidebar tab is picked, its highlight slides and stretches over from the previous tab instead of jumping */
 window.__sg=window.__sg||{};
 function sideGlide(){
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=false; /* the tab glide always plays, even if the device asks for reduced motion */
   document.querySelectorAll('#app .side').forEach((nav,i)=>{
     const nr=nav.getBoundingClientRect();
     nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
@@ -618,8 +618,7 @@ function jcritPanel(d){
 function setupView(){
   if(!S.cfg)return`<div class="panel"><div class="head"><div><h2>Create the score sheet</h2><p>Start from the 2026 festival criteria, then change anything you need.</p></div></div><button class="btn gold" data-act="loaddefaults">Load festival defaults</button></div>`;
   const d=S.draft||(S.draft=JSON.parse(JSON.stringify(S.cfg)));
-  const critTable=k=>{const dn=SUBN[k];return`<div class="panel"><div class="head"><div><h2>${dn}</h2><p>Criteria are the most points a judge can give. Deductions come off a contingent's final score.</p></div>
-    <span class="pill" data-sum="${k}"></span></div>
+  const critTable=k=>{const dn=SUBN[k];return`<div class="panel"><div class="head"><div><h2>${dn}</h2><p>Criteria are the most points a judge can give. Deductions come off a contingent's final score.</p></div></div>
     <div class="row" style="margin-bottom:14px"><div class="field" style="width:auto;min-width:170px"><label for="w-${k}" style="white-space:nowrap">Share of total score (%)</label><input type="number" id="w-${k}" min="0" max="100" value="${d.weights[k]}" data-w="${k}"></div></div>
     <h3 class="sect">Criteria</h3>
     <div class="scroll"><table class="crit bordered"><thead><tr><th style="text-align:left">Criterion</th><th>Percentage</th><th></th></tr></thead><tbody>
@@ -669,7 +668,7 @@ async function doRestore(file){
 document.addEventListener('change',async e=>{
   if(e.target.id==='restoreFile'){const f=e.target.files[0];e.target.value='';if(f){try{await doRestore(f)}catch(err){console.warn(err);toast('Restore failed: '+explainErr(err))}}}});
 
-function updateSums(){if(!S.draft)return;DANCES.forEach(([k])=>{const e=document.querySelector(`[data-sum="${k}"]`);if(!e)return;const s=S.draft.criteria[k].reduce((a,c)=>a+(+c.max||0),0),w=+S.draft.weights[k]||0;e.textContent=`Total ${s}% of ${w}%`;e.className='pill '+(s===w?'ok':'warn');const sc=document.querySelector(`[data-sumcell="${k}"]`);if(sc)sc.textContent=s+'%'})}
+function updateSums(){if(!S.draft)return;DANCES.forEach(([k])=>{const s=S.draft.criteria[k].reduce((a,c)=>a+(+c.max||0),0);const sc=document.querySelector(`[data-sumcell="${k}"]`);if(sc)sc.textContent=s+'%'})}
 
 function jScoreKeys(id,d){return Object.keys(S.scores).filter(k=>k.startsWith(id+'__')&&(!d||(S.scores[k]&&S.scores[k].dance===d)))}
 function countScores(id,d){return jScoreKeys(id,d).reduce((n,k)=>n+Object.values((S.scores[k]||{}).v||{}).reduce((m,row)=>m+Object.keys(row||{}).length,0),0)}
@@ -1030,7 +1029,8 @@ document.addEventListener('input',e=>{
   else if(S.draft){
     if(t.dataset.ev!==undefined)S.draft.event=t.value;
     else if(t.dataset.ct)S.draft.contingents[t.dataset.ct]=t.value;
-    else if(t.dataset.w){S.draft.weights[t.dataset.w]=t.value;updateSums()}
+    else if(t.dataset.w){const k=t.dataset.w,o=k==='street'?'pilgrims':'street';let v=Math.round((+t.value||0)*100)/100;if(v<0)v=0;if(v>100){v=100;t.value=100}
+      S.draft.weights[k]=t.value===''?'':v;const ov=Math.round((100-(+v||0))*100)/100;S.draft.weights[o]=ov;const oi=document.getElementById('w-'+o);if(oi)oi.value=ov;updateSums()}
     else if(t.dataset.cn){const[k,i]=t.dataset.cn.split('|');S.draft.criteria[k][+i].n=t.value}
     else if(t.dataset.an){S.draft.awards[+t.dataset.an].n=t.value}
     else if(t.dataset.dn){const[k,i]=t.dataset.dn.split('|');S.draft.deductions[k][+i].n=t.value}
