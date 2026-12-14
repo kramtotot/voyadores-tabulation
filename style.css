@@ -613,3 +613,24 @@ html:root[data-theme] .side.side2 button.glidehold.glidehold.glidehold.glidehold
  .side button:not([aria-current="page"]):hover,.side button:not([aria-current="page"]):active,.side button:not([aria-current="page"]):focus{background:transparent!important;box-shadow:none!important;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:none!important}
  .side .sidrow>.dlicon:hover,.side .sidrow>.dlicon:active{transform:none!important}
 }
+/* v133: download progress - wave-filled circle with percent, then a check, then back to the arrow */
+.dlicon{position:relative;overflow:hidden}
+.dlicon.dlbusy{cursor:progress;transform:none!important}
+.dlicon.dlbusy>*{position:absolute}
+.dlicon .dlw{inset:0;border-radius:50%;overflow:hidden;z-index:0;pointer-events:none}
+.dlicon .dlw i{display:block;position:absolute;left:-50%;width:200%;height:200%;border-radius:41%;background:currentColor;opacity:.3;top:calc(100% - var(--p,0)*1%);transition:top .35s ease;animation:dlwave 4.5s linear infinite}
+.dlicon .dlw i+i{opacity:.2;border-radius:38%;animation-duration:7s;animation-direction:reverse}
+@keyframes dlwave{to{transform:rotate(360deg)}}
+.dlicon .dlr{left:0;top:0;width:100%!important;height:100%!important;transform:rotate(-90deg);z-index:1;pointer-events:none}
+.dlicon .dlr circle{fill:none}
+.dlicon .dlr-bg{stroke:currentColor;stroke-width:2;opacity:.22}
+.dlicon .dlr-fg{stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc(100 - var(--p,0));transition:stroke-dashoffset .35s ease}
+.dlicon .dlpct{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 10px/1 var(--f-mono,ui-monospace,monospace);z-index:2;pointer-events:none;transition:opacity .2s}
+.dlicon .dlpct::after{content:'%';font-size:6.5px;margin-left:.5px}
+.dlicon .dlck{left:50%;top:50%;width:20px!important;height:20px!important;margin:-10px 0 0 -10px;z-index:3;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.dlicon .dlck path{stroke-dasharray:24;stroke-dashoffset:24;stroke-width:3}
+.dlicon.dldone .dlck{opacity:1;transform:scale(1)}
+.dlicon.dldone .dlck path{stroke-dashoffset:0;transition:stroke-dashoffset .35s ease .1s}
+.dlicon.dldone .dlpct{opacity:0}
+.side .sidrow>.dlicon.sub.dlbusy .dlpct{font-size:9px}
+@media (prefers-reduced-motion:reduce){.dlicon .dlw i{animation:none}}

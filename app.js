@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v132';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v133';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -365,7 +365,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -376,6 +376,21 @@ function dlLabel(s){
   if(S.atab==='summary')return'Download Summary';
   return'Download'}
 const DLSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="dla" d="M12 4v10M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+/* download progress: wave-filled circle 0-100%, then a check, then back to the arrow */
+let DLP=null;
+const dlKey=b=>b.dataset.v+'|'+(b.classList.contains('sub')?'s':'c');
+const DLBUSY='<span class="dlw"><i></i><i></i></span><svg class="dlr" viewBox="0 0 36 36" aria-hidden="true"><circle class="dlr-bg" cx="18" cy="18" r="16.5"/><circle class="dlr-fg" cx="18" cy="18" r="16.5" pathLength="100"/></svg><b class="dlpct">0</b><svg class="dlck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
+function dlPaint(){
+  document.querySelectorAll('.dlicon').forEach(b=>{
+    const on=DLP&&dlKey(b)===DLP.k;
+    if(!on){if(b.classList.contains('dlbusy')||b.classList.contains('dldone')){b.classList.remove('dlbusy','dldone');b.innerHTML=DLSVG;b.style.removeProperty('--p')}return}
+    if(!b.classList.contains('dlbusy')){b.classList.add('dlbusy');b.innerHTML=DLBUSY}
+    b.style.setProperty('--p',DLP.p);const n=b.querySelector('.dlpct');if(n)n.textContent=Math.round(DLP.p);
+    b.classList.toggle('dldone',DLP.st==='done')})}
+const dlWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function dlStep(p){if(!DLP)return;DLP.p=Math.max(DLP.p,Math.min(99,p));dlPaint();await dlWait(70)}
+function dlDone(){if(!DLP)return;DLP.p=100;DLP.st='done';dlPaint();const me=DLP;setTimeout(()=>{if(DLP===me){DLP=null;dlPaint()}},1600)}
+function dlReset(){DLP=null;dlPaint()}
 const mkDl=(v,label,cls)=>`<button class="dlicon ${cls||''}" data-act="download" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}">${DLSVG}</button>`;
 /* which download icons to show: cat = beside the selected title, sub = beside the selected sub-tab */
 function dlInfo(s){
@@ -795,7 +810,9 @@ async function downloadPdf(all,both){
     await downloadPdf2(ttl,host||$app)}
   finally{if(host)host.remove()}}
 async function downloadPdf2(ttl,root){
-  try{await pdfLibs()}catch(e){console.warn(e);toast('Could not load the PDF tool. Check your connection.');return}
+  await dlStep(6);
+  try{await pdfLibs()}catch(e){console.warn(e);toast('Could not load the PDF tool. Check your connection.');dlReset();return}
+  await dlStep(18);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'pt',format:S.paper==='long'?[612,936]:'a4'});
   const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=32;
   const clean=t=>String(t||'').replace(/−/g,'-').replace(/\s+/g,' ').trim();
@@ -814,7 +831,7 @@ async function downloadPdf2(ttl,root){
     names.forEach((nm,i)=>{const x=M+i*(w+gap);doc.line(x,y,x+w,y);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(clean(nm[0]),x+w/2,y+12,{align:'center'});doc.setFont('helvetica','italic');doc.setFontSize(9);doc.text(nm[1],x+w/2,y+24,{align:'center'})});doc.setFont('helvetica','normal');y+=36};
   head();
   const panels=[...root.querySelectorAll('.panel')].filter(p=>p.querySelector('table')&&!p.classList.contains('no-print'));
-  panels.forEach((pan,pi)=>{
+  for(let pi=0;pi<panels.length;pi++){const pan=panels[pi];await dlStep(18+Math.round(72*pi/Math.max(1,panels.length)));
     if((pan.classList.contains('jsheet')||pan.classList.contains('gavg'))&&!first){doc.addPage();y=M;head()}
     const h2=pan.querySelector('.head h2'),sub=pan.querySelector('.head p:not(.no-print)');
     if(h2){if(y>H-90){doc.addPage();y=M}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(clean(h2.textContent),M,y);y+=13}
@@ -830,7 +847,7 @@ async function downloadPdf2(ttl,root){
           d.cell.text=d.cell.text.map(x=>String(x).replace(/−/g,'-').replace(/\s+/g,' ').trim())}});
       y=doc.lastAutoTable.finalY+12});
     if(pan.classList.contains('jsheet')){const j=pan.querySelector('.head h2').textContent;sign([[j,'Judge signature']])}
-    first=false});
+    first=false}
   if(S.session.role==='admin'&&(S.atab==='elem'||S.atab==='hs'))sign(judgeList().map(j=>[j.fullName||j.username,'Judge '+j.n]).concat([['','Tabulator']]));
   if(S.session.role==='judge')sign([[(me&&(me.fullName||me.username))||'','Judge signature']]);
   /* judges' files end with who they are: J1_First_Last (DJ1_... for a deduction judge) */
@@ -839,7 +856,8 @@ async function downloadPdf2(ttl,root){
     who='-'+(me.ded?'DJ'+dedNo(me):'J'+me.n)+(nm?'_'+nm:'')}
   const fn='Voyadores-Tally-'+clean(ttl).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+who+'.pdf';
   {const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90);doc.text(COPY,W/2,H-14,{align:'center'})}}
-  doc.save(fn);toast('PDF downloaded')}
+  await dlStep(96);
+  doc.save(fn);dlDone();toast('PDF downloaded')}
 
 /* ---------- events ---------- */
 document.addEventListener('submit',async e=>{
@@ -923,7 +941,7 @@ document.addEventListener('click',async e=>{
     try{await db.collection('archive').doc(String(v)).delete();toast(`${v} deleted`)}catch(err){console.warn(err)}}
   else if(a==='hdrpick'){S.hslot=+v;const fi=document.getElementById('hdrfile');if(fi)fi.click()}
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
-  else if(a==='download'){await downloadPdf(v==='all'||v==='jall',v==='jall')}
+  else if(a==='download'){if(DLP)return;DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
   else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
   else if(a==='install'){installApp()}
