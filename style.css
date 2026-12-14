@@ -634,3 +634,15 @@ html:root[data-theme] .side.side2 button.glidehold.glidehold.glidehold.glidehold
 .dlicon.dldone .dlpct{opacity:0}
 .side .sidrow>.dlicon.sub.dlbusy .dlpct{font-size:9px}
 @media (prefers-reduced-motion:reduce){.dlicon .dlw i{animation:none}}
+/* v134: hovering a tab draws a soft neon outline in that tab's own color */
+@media (hover:hover) and (pointer:fine){
+ .side button{transition:box-shadow .18s ease,background .18s ease}
+ .side:not(.side2) button:not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(168,85,247,.65),0 0 12px rgba(168,85,247,.38)!important}
+ .side.side2 button:not(.vsub):not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(56,189,248,.7),0 0 12px rgba(56,189,248,.4)!important}
+ .side.side2 button.vsub:not([data-act="jsd"]):not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(245,180,0,.7),0 0 12px rgba(245,180,0,.4)!important}
+ .side.side2 button.vsub[data-act="jsd"]:not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(239,68,68,.7),0 0 12px rgba(239,68,68,.4)!important}
+ :root[data-theme="dark"] .side:not(.side2) button:not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(192,132,252,.85),0 0 16px rgba(168,85,247,.6)!important}
+ :root[data-theme="dark"] .side.side2 button:not(.vsub):not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(125,211,252,.85),0 0 16px rgba(56,189,248,.55)!important}
+ :root[data-theme="dark"] .side.side2 button.vsub:not([data-act="jsd"]):not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(255,216,77,.85),0 0 16px rgba(255,201,14,.5)!important}
+ :root[data-theme="dark"] .side.side2 button.vsub[data-act="jsd"]:not([aria-current="page"]):hover{box-shadow:0 0 0 1.5px rgba(255,138,138,.85),0 0 16px rgba(239,68,68,.5)!important}
+}
