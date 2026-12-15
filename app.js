@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v148';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v149';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -465,7 +465,12 @@ function dlInfo(s){
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
 const CATIC={elem:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.500-2 10-.5V19c-2.500-1.500-6-1.500-10 .5-4-2-7.500-2-10-.5zM12 6v13.500"/></svg>',
- hs:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg>'};
+ hs:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg>',
+ jsheet:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 12h6M9 16h4"/></svg>',
+ final:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.500 13.500L7 21l5-3 5 3-1.500-7.500"/></svg>',
+ setup:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"/></svg>',
+ judges:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.500a3.500 3.500 0 0 0-3.500-3.500h-5A3.500 3.500 0 0 0 4 18.500V20M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM20 20v-1.500a3.500 3.500 0 0 0-2.500-3.300M15.500 4.200a3.500 3.500 0 0 1 0 6.600"/></svg>',
+ printing:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>'};
 const TABN={summary:'Summary',setup:'Tabulation Setup',judges:'Judges Setup',printing:'Printing Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
 const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Performance Deduction'};
 function viewTitle(){
@@ -498,7 +503,7 @@ function judgeView(){
   const shareOn=sharedOn();if(S.cat==='final'&&!shareOn)S.cat='elem';
   const me=S.judges[j]||{};
   return`<div class="panel no-print jnamebar" style="margin-bottom:16px"><div class="row"><div class="field" style="flex:1;min-width:230px"><input id="jname" data-jname aria-label="Your name" value="${esc(me.fullName||'')}" placeholder="Type your full name" autocomplete="name"></div></div></div>
-<div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${CATIC[k]||''}${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>Overall Final Score</button>`:''}</nav><div class="main">
+<div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${CATIC[k]||''}${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>${CATIC.final}Overall Final Score</button>`:''}</nav><div class="main">
   ${S.cat==='final'?finalView():`<div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="sub" data-v="${k}">${n}</button>`).join('')}</div>
   ${sub==='street'||sub==='pilgrims'?judgeSheet(j,S.cat,sub):sub==='overall'?judgeOverall(j,S.cat):judgeAwards(j,S.cat)}`}</div></div>`}
 
