@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v149';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v151';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -658,7 +658,7 @@ function snapView(a,c,sub,pre){
 function finalView(){
   const a=S.share,c=a.cats[S.fcat]?S.fcat:'elem',sub=S.fsub||'street',w=a.weights;
   const subs=[['street',`Street Dance (${w.street}%)`],['pilgrims',`Pilgrims Dance (${w.pilgrims}%)`],['overall','Overall'],['awards','Special Awards'],['deds','Deductions']];
-  return`<div class="tabs sub" role="tablist" style="margin-bottom:8px">${CATS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${c===k}" data-act="fcat" data-v="${k}">${n}</button>`).join('')}</div>
+  return`<div class="tabs sub" role="tablist" style="margin-bottom:8px">${CATS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${c===k}" data-act="fcat" data-v="${k}">${CATIC[k]||''}${n}</button>`).join('')}</div>
   <div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="fsub" data-v="${k}">${n}</button>`).join('')}</div>
   ${snapView(a,c,sub,'')}`}
 function jlabel(j){return j.fullName||j.username}
@@ -860,7 +860,7 @@ function dlChoices(){
   if(s0.role==='judge'&&S.cat!=='final'){const me=S.judges[s0.id]||{},c=S.cat;
     const it=[];if(does(me,'street'))it.push(['street','Street Dance Scoresheet Only']);if(does(me,'pilgrims'))it.push(['pilgrims','Pilgrims Dance Scoresheet Only']);
     if(!me.ded){it.push(['overall','Overall Scores']);it.push(['awards','Special Awards'])}
-    return{cat:c,all:`Download ${catName(c)} Category Scoresheets`,items:it,cur:S.sub}}
+    return{cat:c,all:`Download ${catName(c)} Category Scoresheets`,items:it,cur:S.sub,title:'Download my Scoresheet'}}
   return null}
 function openJsPicker(btn){
   const key=dlKey(btn),cn=catName(S.jsc);
@@ -888,7 +888,7 @@ function openDlPicker(btn){
   const key=dlKey(btn);
   const pre=null;
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">${esc(ch.title||'Download')}</h2><div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok" disabled>Confirm</button></div></div>`;
   const boxes=()=>[...m.querySelectorAll('input[data-dl]')],one=k=>m.querySelector(`input[data-dl="${k}"]`);
   const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!boxes().some(b=>b.checked)};
