@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v142';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v143';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -333,11 +333,14 @@ function nestSide(){
   let top=first||s2,l2Host=null,l2Anchor=null,l2Key='';
   if(first&&s2){
     const cur=first.querySelector('button[aria-current="page"]');if(!cur){return}
+    window.__col=window.__col||{};const closed=!!window.__col[cur.dataset.v];
     const s=mk('lvl1');[...s2.children].forEach(n=>s.appendChild(n));s2.remove();
     const lab=s.querySelector(':scope>.sl');if(lab)lab.remove();
+    if(closed)cur.classList.add('collapsed');
     rowOf(cur).after(s);
     first.querySelectorAll('button[data-act="sect"]').forEach(b=>{if(b.dataset.v!=='summary')b.insertAdjacentHTML('beforeend',CHEV)});
     sh.classList.remove('has2');sh.classList.add('nest');
+    if(closed){s.remove();window.__nk.l1='m|'+cur.dataset.v+'|c';window.__nk.l2='';sh.classList.add('nest');return}
     anim(s,'m|'+cur.dataset.v,'l1');
     l2Host=s;l2Anchor=s.querySelector('button[aria-current="page"]:not(.vsub):not(.dlicon)');
     l2Key='p|'+(S.atab||'');
@@ -964,7 +967,11 @@ document.addEventListener('click',async e=>{
   else if(a==='sub'){window.__nohl=false;S.sub=v;S.call=false;render()}
   else if(a==='fcat'){S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
   else if(a==='fsub'){S.fsub=v;S.fall=false;S.fcall=false;render()}
-  else if(a==='sect'){window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
+  else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!window.matchMedia('(max-width:900px)').matches){
+    window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
+    const sub=document.querySelector('#app .subtree.lvl1');
+    if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:'ease'});an.onfinish=()=>render()}else render()}
+  else if(a==='sect'){window.__col={};window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
   else if(a==='atab'){window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
   else if(a==='asub'){window.__nohl=false;S.aall=false;S.asub=v;render()}
   else if(a==='jsc'){S.jsc=v;S.jall=true;render()}
