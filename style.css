@@ -759,3 +759,6 @@ html.mouse:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide)
  background-size:100% 100%!important;background-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;transform:translateY(-2px)!important;color:#374151!important}
 html.mouse:root[data-theme="dark"] .side button:not([aria-current="page"]):not(.dlicon):not(.glide):not(.z1):not(.z2):not(.z3):hover{color:#e5e7eb!important}
 html.mouse:root .side button[aria-current="page"]:not(.dlicon):not(.glide):hover{transform:translateY(-2px)!important;filter:brightness(1.08) saturate(1.15)}
+/* v148: mini icons on the category tabs */
+.side button:has(>svg.mini){display:flex!important;align-items:center;gap:9px}
+.side button svg.mini{width:17px!important;height:17px!important;flex:none}

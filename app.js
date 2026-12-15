@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v147';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v148';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -464,6 +464,8 @@ function dlInfo(s){
   if(S.atab==='jsheet'&&S.cfg)return{cat:mkDl('jall','Download all Judges Score Sheets (Elementary and Highschool)'),jsc:mkDl('all',`Download ${catName(S.jsc)} Category Judges Score Sheets (all)`,'y'),sub:mkDl('one',`Download ${catName(S.jsc)} ${SUBN[S.jsd]} Judges Score Sheets`,'sub')};
   if(S.atab==='summary'&&S.sumYear&&S.archive[S.sumYear])return{cat:mkDl('one',L)};
   return null}
+const CATIC={elem:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.500-2 10-.5V19c-2.500-1.500-6-1.500-10 .5-4-2-7.500-2-10-.5zM12 6v13.500"/></svg>',
+ hs:'<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg>'};
 const TABN={summary:'Summary',setup:'Tabulation Setup',judges:'Judges Setup',printing:'Printing Setup',elem:'Elementary Category',hs:'Highschool Category',jsheet:'Judges Score Sheet'};
 const SUBN={street:'Street Dance',pilgrims:'Pilgrims Dance',overall:'Overall Scores',awards:'Special Awards',deds:'Deductions',jded:'Performance Deduction'};
 function viewTitle(){
@@ -496,7 +498,7 @@ function judgeView(){
   const shareOn=sharedOn();if(S.cat==='final'&&!shareOn)S.cat='elem';
   const me=S.judges[j]||{};
   return`<div class="panel no-print jnamebar" style="margin-bottom:16px"><div class="row"><div class="field" style="flex:1;min-width:230px"><input id="jname" data-jname aria-label="Your name" value="${esc(me.fullName||'')}" placeholder="Type your full name" autocomplete="name"></div></div></div>
-<div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>Overall Final Score</button>`:''}</nav><div class="main">
+<div class="shell has2 jshell"><nav class="side side2" aria-label="Categories"><div class="sl">Category</div>${CATS.map(([k,n])=>`<button data-act="cat" data-v="${k}" ${S.cat===k?'aria-current="page"':''}>${CATIC[k]||''}${n} Category</button>`).join('')}${shareOn?`<button data-act="cat" data-v="final" ${S.cat==='final'?'aria-current="page"':''}>Overall Final Score</button>`:''}</nav><div class="main">
   ${S.cat==='final'?finalView():`<div class="tabs sub" role="tablist">${subs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${sub===k}" data-act="sub" data-v="${k}">${n}</button>`).join('')}</div>
   ${sub==='street'||sub==='pilgrims'?judgeSheet(j,S.cat,sub):sub==='overall'?judgeOverall(j,S.cat):judgeAwards(j,S.cat)}`}</div></div>`}
 
@@ -547,7 +549,7 @@ function adminView(){
   return`<div class="shell${sect==='summary'?'':' has2'}"><nav class="side" aria-label="Sections"><div class="sl">Menu</div>
     <button data-act="sect" data-v="setup" ${sect==='setup'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setup</button>
     <button data-act="sect" data-v="scores" ${sect==='scores'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Scores</button>
-    <button data-act="sect" data-v="summary" ${sect==='summary'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summary</button></nav>${sect==='summary'?'':`<nav class="side side2" aria-label="Pages"><div class="sl">${sect==='setup'?'Setup':'Scores'}</div>${tabs.map(([k,n])=>`<button data-act="atab" data-v="${k}" ${S.atab===k?'aria-current="page"':''}>${n}</button>`).join('')}${sect==='scores'?`<label class="shareopt"><input type="checkbox" data-share ${S.share&&S.share.on?'checked':''}> Share Overall Scores</label>`:''}</nav>`}<div class="main">${sect==='summary'?summaryView():`
+    <button data-act="sect" data-v="summary" ${sect==='summary'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summary</button></nav>${sect==='summary'?'':`<nav class="side side2" aria-label="Pages"><div class="sl">${sect==='setup'?'Setup':'Scores'}</div>${tabs.map(([k,n])=>`<button data-act="atab" data-v="${k}" ${S.atab===k?'aria-current="page"':''}>${CATIC[k]||''}${n}</button>`).join('')}${sect==='scores'?`<label class="shareopt"><input type="checkbox" data-share ${S.share&&S.share.on?'checked':''}> Share Overall Scores</label>`:''}</nav>`}<div class="main">${sect==='summary'?summaryView():`
   ${S.atab==='setup'?setupView():S.atab==='printing'?printingView():S.atab==='judges'?judgesView():!S.cfg?`<div class="panel empty">Load the score sheet in Tabulation Setup first.</div>`:S.atab==='jsheet'?jsheetView():catAdmin(S.atab)}`}</div></div>`}
 
 function hdrHtml(cls){const im=S.hdr.filter(Boolean);if(!im.length)return'';
@@ -859,8 +861,7 @@ function openJsPicker(btn){
   const key=dlKey(btn),cn=catName(S.jsc);
   const list=[['jall','Download all Judges Score Sheets (Elementary and Highschool)'],['all',`Download ${cn} Category Judges Score Sheets (all)`],['one',`Download ${cn} ${SUBN[S.jsd]} Judges Score Sheets`]];
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:4px">Download</h2><p class="hint" style="margin-bottom:10px">Tick what to download. Every ticked item is its own PDF.</p>
-  <div class="dlist">${list.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"${k==='one'?' checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist">${list.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"${k==='one'?' checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok">Confirm</button></div></div>`;
   const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!m.querySelector('input:checked')};
   m.addEventListener('change',sync);
@@ -882,8 +883,7 @@ function openDlPicker(btn){
   const key=dlKey(btn);
   const pre=null;
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:4px">Download</h2><p class="hint" style="margin-bottom:10px">Tick what to download. The category option puts everything in one PDF; every other ticked item is its own PDF.</p>
-  <div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok" disabled>Confirm</button></div></div>`;
   const boxes=()=>[...m.querySelectorAll('input[data-dl]')],one=k=>m.querySelector(`input[data-dl="${k}"]`);
   const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!boxes().some(b=>b.checked)};
