@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v154';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v155';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -314,9 +314,11 @@ function sideTabs(){
 window.__nk=window.__nk||{l1:'',l2:''};
 /* a real mouse/pen moving over the page turns the hover effects on, whatever the device reports */
 ['pointermove','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){if(!document.documentElement.classList.contains('mouse'))document.documentElement.classList.add('mouse')}else if(e.pointerType==='touch'){document.documentElement.classList.remove('mouse')}},{passive:true}));
-function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh||!window.__nohl||!sh.querySelector('.subtree'))return;
-  sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
-  sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
+function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
+  if(window.__nohl&&sh.querySelector('.subtree')){
+    sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
+    sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
+  else if(window.__nohl2)sh.querySelectorAll('.subtree.lvl2 button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   const f=document.querySelector('#app .appfoot'),r=sh.getBoundingClientRect(),fh=f?f.offsetHeight:0;
   sh.style.minHeight=Math.max(240,Math.round(window.innerHeight-r.top-fh-12))+'px'}
@@ -352,7 +354,8 @@ function nestSide(){
   }
   if(l2Host&&l2Anchor){
     const grp=[...l2Host.children].filter(isGrp);
-    if(grp.length){const s=mk('lvl2');grp.forEach(n=>s.appendChild(n));rowOf(l2Anchor).after(s);l2Anchor.insertAdjacentHTML('beforeend',CHEV);anim(s,l2Key,'l2')}
+    if(grp.length&&window.__col2&&window.__col2[l2Key]){grp.forEach(n=>n.remove());l2Anchor.classList.add('collapsed');l2Anchor.insertAdjacentHTML('beforeend',CHEV);window.__nk.l2=''}
+    else if(grp.length){const s=mk('lvl2');grp.forEach(n=>s.appendChild(n));rowOf(l2Anchor).after(s);l2Anchor.insertAdjacentHTML('beforeend',CHEV);anim(s,l2Key,'l2')}
     else window.__nk.l2=l2Key;
   }
 }
@@ -878,6 +881,10 @@ function openJsPicker(btn){
     DLSEG=null;if(DLP&&DLP.st!=='done')dlReset()});
   document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus();return true}
 /* the open group folds up (height + fade) before the next tab opens, so the tab below glides up instead of jumping */
+async function toggleGroup(key){
+  window.__col2=window.__col2||{};const shut=!window.__col2[key];window.__col2[key]=shut;
+  if(shut)await collapseOld('.subtree.lvl2',true);
+  render()}
 function collapseOld(sel,yes){
   const el=yes&&!window.matchMedia('(max-width:900px)').matches?document.querySelector('#app '+sel):null;
   if(!el||!el.animate)return Promise.resolve();
@@ -1063,19 +1070,21 @@ window.addEventListener('dberr',()=>{if(S.session)return;const u=document.getEle
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
-  if(a==='cat'){await collapseOld('.subtree.lvl2',v!==S.cat);window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
-  else if(a==='sub'){window.__nohl=false;S.sub=v;S.call=false;render()}
-  else if(a==='fcat'){S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
-  else if(a==='fsub'){S.fsub=v;S.fall=false;S.fcall=false;render()}
+  if(a==='cat'&&v===S.cat&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('c|'+v)}
+  else if(a==='cat'){await collapseOld('.subtree.lvl2',v!==S.cat);window.__col2={};window.__nohl2=true;window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
+  else if(a==='sub'){window.__nohl2=false;window.__nohl=false;S.sub=v;S.call=false;render()}
+  else if(a==='fcat'){window.__nohl2=false;S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
+  else if(a==='fsub'){window.__nohl2=false;S.fsub=v;S.fall=false;S.fcall=false;render()}
   else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!window.matchMedia('(max-width:900px)').matches){
     window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
     const sub=document.querySelector('#app .subtree.lvl1');
     if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:'ease'});an.onfinish=()=>render()}else render()}
   else if(a==='sect'){window.__col={};await collapseOld('.subtree.lvl1',true);window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
-  else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
-  else if(a==='asub'){window.__nohl=false;S.aall=false;S.asub=v;render()}
-  else if(a==='jsc'){S.jsc=v;S.jall=true;render()}
-  else if(a==='jsd'){S.jsd=v;S.jall=false;render()}
+  else if(a==='atab'&&v===S.atab&&!window.__nohl&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('p|'+v)}
+  else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__col2={};window.__nohl2=true;window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
+  else if(a==='asub'){window.__nohl2=false;window.__nohl=false;S.aall=false;S.asub=v;render()}
+  else if(a==='jsc'){window.__nohl2=false;S.jsc=v;S.jall=true;render()}
+  else if(a==='jsd'){window.__nohl2=false;S.jsd=v;S.jall=false;render()}
   else if(a==='paper'){S.paper=v;render();try{await db.doc('config/paper').set({size:v})}catch(err){console.warn(err)}}
   else if(a==='sumyear'){S.sumYear=v;render()}
   else if(a==='savearchive'){
