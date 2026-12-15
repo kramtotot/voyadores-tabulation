@@ -741,3 +741,16 @@ h2 .titledl{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vert
 .dlpick .dlist input{width:20px;height:20px;accent-color:#6d3fd0;flex:none;margin:0}
 .dlpick .dlall{background:#efe8ff;border-color:#c9b6f3;font-weight:800}
 .dlpick .btn:disabled{opacity:.5;cursor:not-allowed}
+/* v146: sidebar hover = a tinted fill sweeps in from the left (reference "Fill Left") */
+html:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide):not(.z1):not(.z2){
+ background-color:transparent!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:0% 100%!important;
+ background-image:linear-gradient(90deg,rgba(168,85,247,.26),rgba(168,85,247,.16))!important;
+ transition:background-size .4s ease,transform .18s cubic-bezier(.34,1.56,.64,1),color .2s!important}
+html:root .side.side2 button:not(.vsub):not([aria-current="page"]):not(.dlicon):not(.glide):not(.z1):not(.z2){background-image:linear-gradient(90deg,rgba(56,189,248,.34),rgba(56,189,248,.18))!important}
+html:root .side.side2 button.vsub:not([aria-current="page"]):not(.glide):not(.z1):not(.z2){background-image:linear-gradient(90deg,rgba(255,201,14,.4),rgba(255,201,14,.2))!important}
+html:root .side.side2 button.vsub[data-act="jsd"]:not([aria-current="page"]):not(.glide):not(.z1):not(.z2){background-image:linear-gradient(90deg,rgba(239,68,68,.34),rgba(239,68,68,.18))!important}
+@media (hover:hover),(any-hover:hover){
+ html:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide):not(.z1):not(.z2):hover,
+ html:root[data-theme="dark"] .side button:not([aria-current="page"]):not(.dlicon):not(.glide):not(.z1):not(.z2):hover{
+  background-size:100% 100%!important;background-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+}

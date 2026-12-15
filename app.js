@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v145';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v146';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -359,11 +359,13 @@ window.addEventListener('resize',()=>{const w=!window.matchMedia('(max-width:900
 
 /* download icon: lives in the sidebar beside the selected title (left side), only for the selected one */
 function placeDl(){
-  const h=window.__dl;if(!h)return;
+  let h=window.__dl;if(!h)return;
+  if(h.cat&&((S.session&&S.session.role==='admin'&&S.atab==='jsheet')||dlChoices()))h={cat:h.cat};   /* one download button; the pop-up offers the rest */
   const h2=document.querySelector('#app .main .panel h2');
   if(h2){   /* the download icon(s) sit right after the page title */
     const sub=h.sub&&S.atab==='jsheet'?h.sub.replace('class="dlicon ','class="dlicon red '):h.sub;
-    const html=[h.cat,h.jsc,sub,h.fin].filter(Boolean).join('');
+    const one=(S.session&&S.session.role==='admin'&&S.atab==='jsheet')||dlChoices();
+    const html=(one&&h.cat?[h.cat]:[h.cat,h.jsc,sub,h.fin]).filter(Boolean).join('');
     if(html){const sp=document.createElement('span');sp.className='titledl';sp.innerHTML=html;h2.appendChild(sp)}
     return}
   const wrap=(tg,html)=>{if(!tg||!html)return;const row=document.createElement('div');row.className='sidrow';tg.before(row);row.insertAdjacentHTML('beforeend',html);row.appendChild(tg)};
@@ -851,14 +853,32 @@ function dlChoices(){
     if(!me.ded){it.push(['overall','Overall Scores']);it.push(['awards','Special Awards'])}
     return{cat:c,all:`Download ${catName(c)} Category Scoresheets`,items:it,cur:S.sub}}
   return null}
+function openJsPicker(btn){
+  const key=dlKey(btn),cn=catName(S.jsc);
+  const list=[['jall','Download all Judges Score Sheets (Elementary and Highschool)'],['all',`Download ${cn} Category Judges Score Sheets (all)`],['one',`Download ${cn} ${SUBN[S.jsd]} Judges Score Sheets`]];
+  const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:4px">Download</h2><p class="hint" style="margin-bottom:10px">Tick what to download. Every ticked item is its own PDF.</p>
+  <div class="dlist">${list.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"${k==='one'?' checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok">Confirm</button></div></div>`;
+  const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!m.querySelector('input:checked')};
+  m.addEventListener('change',sync);
+  m.addEventListener('click',async e=>{const x=e.target.getAttribute&&e.target.getAttribute('data-dlx');
+    if(e.target===m||x==='cancel'){m.remove();return}if(x!=='ok')return;
+    const sel=list.map(l=>l[0]).filter(k=>m.querySelector(`input[data-dl="${k}"]`).checked);m.remove();if(DLP||!sel.length)return;
+    DLP={k:key,p:0,st:'run'};dlPaint();
+    try{for(let i=0;i<sel.length;i++){DLSEG={i,n:sel.length};await downloadPdf(sel[i]==='all'||sel[i]==='jall',sel[i]==='jall');if(i<sel.length-1)await dlWait(450)}}catch(err){console.warn(err)}
+    DLSEG=null;if(DLP&&DLP.st!=='done')dlReset()});
+  document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus();return true}
 function dlPartsFor(key,cat){
   const s0=S.session;
   if(s0.role==='judge'){const jid=s0.id;return key==='overall'?judgeOverall(jid,cat):key==='awards'?judgeAwards(jid,cat):judgeSheet(jid,cat,key)}
   return key==='street'||key==='pilgrims'?adminDance(cat,key):key==='overall'?adminOverall(cat):key==='awards'?adminAwards(cat):key==='deds'?adminDeds(cat):adminJDeds(cat)}
 function openDlPicker(btn){
+  const s0=S.session;
+  if(s0&&s0.role==='admin'&&S.atab==='jsheet'&&S.cfg)return openJsPicker(btn);
   const ch=dlChoices();if(!ch)return false;
   const key=dlKey(btn);
-  const pre=btn.classList.contains('sub')&&ch.items.some(x=>x[0]===ch.cur)?[ch.cur]:null;
+  const pre=null;
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
   m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:4px">Download</h2><p class="hint" style="margin-bottom:10px">Tick what to download. The category option puts everything in one PDF; every other ticked item is its own PDF.</p>
   <div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
