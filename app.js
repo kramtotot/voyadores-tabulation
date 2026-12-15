@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v143';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v144';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -360,6 +360,12 @@ window.addEventListener('resize',()=>{const w=!window.matchMedia('(max-width:900
 /* download icon: lives in the sidebar beside the selected title (left side), only for the selected one */
 function placeDl(){
   const h=window.__dl;if(!h)return;
+  const h2=document.querySelector('#app .main .panel h2');
+  if(h2){   /* the download icon(s) sit right after the page title */
+    const sub=h.sub&&S.atab==='jsheet'?h.sub.replace('class="dlicon ','class="dlicon red '):h.sub;
+    const html=[h.cat,h.jsc,sub,h.fin].filter(Boolean).join('');
+    if(html){const sp=document.createElement('span');sp.className='titledl';sp.innerHTML=html;h2.appendChild(sp)}
+    return}
   const wrap=(tg,html)=>{if(!tg||!html)return;const row=document.createElement('div');row.className='sidrow';tg.before(row);row.insertAdjacentHTML('beforeend',html);row.appendChild(tg)};
   const q=s=>document.querySelector('#app '+s);
   if(h.cat)wrap(q('.side2>button[aria-current="page"]:not(.vsub)')||q('.side:not(.side2) button[data-v="summary"][aria-current="page"]'),h.cat);

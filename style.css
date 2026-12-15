@@ -711,3 +711,26 @@ html:root[data-theme] .side .subtree.lvl1 button.glidehold.glidehold.glidehold[a
 /* v143: main tab collapses/expands like the reference accordion (chevron points down when closed) */
 .side button.collapsed .chev{transform:rotate(0deg)!important}
 .side button .chev{transition:transform .25s ease}
+/* v144: inactive sidebar tabs are grey */
+html:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide){color:#6b7280!important}
+html:root[data-theme="dark"] .side button:not([aria-current="page"]):not(.dlicon):not(.glide){color:#9ca3af!important}
+@media (hover:hover){
+ html:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide):hover{color:#374151!important}
+ html:root[data-theme="dark"] .side button:not([aria-current="page"]):not(.dlicon):not(.glide):hover{color:#e5e7eb!important}
+}
+/* v144: download icons sit after the page title */
+h2 .titledl{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vertical-align:middle;font-size:0;line-height:0}
+.titledl .dlicon{width:34px;height:34px;animation:none}
+.titledl .dlicon.sub,.titledl .dlicon.y{color:#8a5a00;border-color:rgba(200,150,0,.6);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,206,40,.35));box-shadow:0 3px 10px rgba(200,150,0,.25)}
+.titledl .dlicon.red{color:#b3261e;border-color:rgba(220,70,70,.55);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,120,120,.28));box-shadow:0 3px 10px rgba(220,70,70,.22)}
+:root[data-theme="dark"] .titledl .dlicon.sub,:root[data-theme="dark"] .titledl .dlicon.y{color:#ffe36a;border-color:#ffe36a;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,201,14,.2));box-shadow:0 0 10px rgba(255,201,14,.6)}
+:root[data-theme="dark"] .titledl .dlicon.red{color:#ff9a9a;border-color:#ff9a9a;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,95,95,.2));box-shadow:0 0 10px rgba(255,95,95,.55)}
+.titledl .dlicon:hover{transform:translateY(-2px)}
+.titledl .dlicon svg{width:18px;height:18px}
+/* v144: liquid fill - a thick wavy liquid rises through the circle */
+.dlicon .dlw i{opacity:.55;top:calc(100% - var(--p,0)*1.18%);transition:top .6s cubic-bezier(.3,.8,.3,1);animation:dlwave 3.2s linear infinite;border-radius:44%}
+.dlicon .dlw i+i{opacity:.35;border-radius:40%;animation-duration:5s;animation-direction:reverse;left:-45%}
+.dlicon .dlw{animation:dlslosh 2.4s ease-in-out infinite}
+@keyframes dlslosh{50%{transform:scale(1.03) translateY(-1px)}}
+.dlicon .dlpct{text-shadow:0 0 3px rgba(255,255,255,.9);font-weight:800}
+:root[data-theme="dark"] .dlicon .dlpct{text-shadow:0 0 3px rgba(0,0,0,.8);color:#fff}
