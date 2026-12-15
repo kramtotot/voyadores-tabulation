@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v136';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v137';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -312,6 +312,11 @@ function sideTabs(){
 
 /* nest: on wide screens the second sidebar is folded into the first one, expanding under the selected tab (phones keep the chip rows) */
 window.__nk=window.__nk||{l1:'',l2:''};
+function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
+  const f=document.querySelector('#app .appfoot'),r=sh.getBoundingClientRect(),fh=f?f.offsetHeight:0;
+  sh.style.minHeight=Math.max(240,Math.round(window.innerHeight-r.top-fh-12))+'px'}
+window.addEventListener('resize',()=>fitSide());
+
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function nestSide(){
   if(window.matchMedia('(max-width:900px)').matches)return;
@@ -402,7 +407,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();dlPaint();nestSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();nestSide();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
