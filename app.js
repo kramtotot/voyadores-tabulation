@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v153';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v154';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -877,6 +877,12 @@ function openJsPicker(btn){
     try{for(let i=0;i<sel.length;i++){DLSEG={i,n:sel.length};await downloadPdf(sel[i]==='all'||sel[i]==='jall',sel[i]==='jall');if(i<sel.length-1)await dlWait(450)}}catch(err){console.warn(err)}
     DLSEG=null;if(DLP&&DLP.st!=='done')dlReset()});
   document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus();return true}
+/* the open group folds up (height + fade) before the next tab opens, so the tab below glides up instead of jumping */
+function collapseOld(sel,yes){
+  const el=yes&&!window.matchMedia('(max-width:900px)').matches?document.querySelector('#app '+sel):null;
+  if(!el||!el.animate)return Promise.resolve();
+  const h=el.getBoundingClientRect().height;el.style.overflow='hidden';
+  return new Promise(res=>{const an=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});an.onfinish=an.oncancel=()=>res()})}
 /* plain confirmation before a direct download (e.g. the judge's Overall Final Score) */
 function askDl(btn){
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -1057,7 +1063,7 @@ window.addEventListener('dberr',()=>{if(S.session)return;const u=document.getEle
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
-  if(a==='cat'){window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
+  if(a==='cat'){await collapseOld('.subtree.lvl2',v!==S.cat);window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
   else if(a==='sub'){window.__nohl=false;S.sub=v;S.call=false;render()}
   else if(a==='fcat'){S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
   else if(a==='fsub'){S.fsub=v;S.fall=false;S.fcall=false;render()}
@@ -1065,8 +1071,8 @@ document.addEventListener('click',async e=>{
     window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
     const sub=document.querySelector('#app .subtree.lvl1');
     if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:'ease'});an.onfinish=()=>render()}else render()}
-  else if(a==='sect'){window.__col={};window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
-  else if(a==='atab'){window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
+  else if(a==='sect'){window.__col={};await collapseOld('.subtree.lvl1',true);window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
+  else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
   else if(a==='asub'){window.__nohl=false;S.aall=false;S.asub=v;render()}
   else if(a==='jsc'){S.jsc=v;S.jall=true;render()}
   else if(a==='jsd'){S.jsd=v;S.jall=false;render()}
