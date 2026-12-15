@@ -697,3 +697,14 @@ html:root[data-theme] .side .subtree.lvl1 button.glidehold.glidehold.glidehold[a
   background:rgba(255,255,255,.12)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)!important}
 }
+/* v142: hover works on any device that has a hovering input; selected tab gets a glass sheen too */
+@media (hover:hover),(any-hover:hover){
+ html:root .side button:not(.dlicon):not(.glide):hover{transform:translateY(-2px)!important}
+ html:root .side button:not([aria-current="page"]):not(.dlicon):not(.glide):hover{
+  background:rgba(255,255,255,.34)!important;-webkit-backdrop-filter:blur(10px) saturate(1.5)!important;backdrop-filter:blur(10px) saturate(1.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,255,255,.55),0 6px 16px rgba(80,40,140,.18)!important}
+ html:root[data-theme="dark"] .side button:not([aria-current="page"]):not(.dlicon):not(.glide):hover{
+  background:rgba(255,255,255,.12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)!important}
+ html:root .side button[aria-current="page"]:not(.dlicon):not(.glide):hover{filter:brightness(1.08) saturate(1.15);-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+}

@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v140';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v142';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -313,6 +313,7 @@ function sideTabs(){
 /* nest: on wide screens the second sidebar is folded into the first one, expanding under the selected tab (phones keep the chip rows) */
 window.__nk=window.__nk||{l1:'',l2:''};
 function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh||!window.__nohl||!sh.querySelector('.subtree'))return;
+  sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
   sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   const f=document.querySelector('#app .appfoot'),r=sh.getBoundingClientRect(),fh=f?f.offsetHeight:0;
