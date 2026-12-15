@@ -734,3 +734,10 @@ h2 .titledl{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vert
 @keyframes dlslosh{50%{transform:scale(1.03) translateY(-1px)}}
 .dlicon .dlpct{text-shadow:0 0 3px rgba(255,255,255,.9);font-weight:800}
 :root[data-theme="dark"] .dlicon .dlpct{text-shadow:0 0 3px rgba(0,0,0,.8);color:#fff}
+/* v145: download picker */
+.dlpick .dlist{display:grid;gap:8px}
+.dlpick .dlist label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;background:#faf8ff}
+.dlpick .dlist label:hover{border-color:#a855f7;box-shadow:0 0 0 2px rgba(168,85,247,.18)}
+.dlpick .dlist input{width:20px;height:20px;accent-color:#6d3fd0;flex:none;margin:0}
+.dlpick .dlall{background:#efe8ff;border-color:#c9b6f3;font-weight:800}
+.dlpick .btn:disabled{opacity:.5;cursor:not-allowed}

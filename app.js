@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v144';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v145';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -442,7 +442,8 @@ function dlPaint(){
     b.style.setProperty('--p',DLP.p);const n=b.querySelector('.dlpct');if(n)n.textContent=Math.round(DLP.p);
     b.classList.toggle('dldone',DLP.st==='done')})}
 const dlWait=ms=>new Promise(r=>setTimeout(r,ms));
-async function dlStep(p){if(!DLP)return;DLP.p=Math.max(DLP.p,Math.min(99,p));dlPaint();await dlWait(70)}
+let DLSEG=null;
+async function dlStep(p){if(!DLP)return;if(DLSEG)p=(DLSEG.i*100+p)/DLSEG.n;DLP.p=Math.max(DLP.p,Math.min(99,p));dlPaint();await dlWait(70)}
 function dlDone(){if(!DLP)return;DLP.p=100;DLP.st='done';dlPaint();const me=DLP;setTimeout(()=>{if(DLP===me){DLP=null;dlPaint()}},1600)}
 function dlReset(){DLP=null;dlPaint()}
 const mkDl=(v,label,cls)=>`<button class="dlicon ${cls||''}" data-act="download" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}">${DLSVG}</button>`;
@@ -840,6 +841,57 @@ function adminDeds(c){
     <div class="legend">${items.map((x,i)=>`<span><b class="mono">${i+1}</b> ${esc(x.n)}</span>`).join('')}</div></div>`}).join('')}
 
 /* ---------- PDF download ---------- */
+/* download pop-up: tick what to download. "All" = one PDF; each other ticked item = its own PDF */
+function dlChoices(){
+  const s0=S.session;if(!s0||S.mode==='claude')return null;
+  if(s0.role==='admin'&&(S.atab==='elem'||S.atab==='hs')&&S.cfg){const c=S.atab;
+    return{cat:c,all:`Download ${catName(c)} Category Scoresheets`,items:[['street','Street Dance Scoresheet Only'],['pilgrims','Pilgrims Dance Scoresheet Only'],['overall','Overall Scores'],['awards','Special Awards'],['deds','Deductions'],['jded','Performance Deduction']],cur:S.asub}}
+  if(s0.role==='judge'&&S.cat!=='final'){const me=S.judges[s0.id]||{},c=S.cat;
+    const it=[];if(does(me,'street'))it.push(['street','Street Dance Scoresheet Only']);if(does(me,'pilgrims'))it.push(['pilgrims','Pilgrims Dance Scoresheet Only']);
+    if(!me.ded){it.push(['overall','Overall Scores']);it.push(['awards','Special Awards'])}
+    return{cat:c,all:`Download ${catName(c)} Category Scoresheets`,items:it,cur:S.sub}}
+  return null}
+function dlPartsFor(key,cat){
+  const s0=S.session;
+  if(s0.role==='judge'){const jid=s0.id;return key==='overall'?judgeOverall(jid,cat):key==='awards'?judgeAwards(jid,cat):judgeSheet(jid,cat,key)}
+  return key==='street'||key==='pilgrims'?adminDance(cat,key):key==='overall'?adminOverall(cat):key==='awards'?adminAwards(cat):key==='deds'?adminDeds(cat):adminJDeds(cat)}
+function openDlPicker(btn){
+  const ch=dlChoices();if(!ch)return false;
+  const key=dlKey(btn);
+  const pre=btn.classList.contains('sub')&&ch.items.some(x=>x[0]===ch.cur)?[ch.cur]:null;
+  const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:4px">Download</h2><p class="hint" style="margin-bottom:10px">Tick what to download. The category option puts everything in one PDF; every other ticked item is its own PDF.</p>
+  <div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok" disabled>Confirm</button></div></div>`;
+  const boxes=()=>[...m.querySelectorAll('input[data-dl]')],one=k=>m.querySelector(`input[data-dl="${k}"]`);
+  const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!boxes().some(b=>b.checked)};
+  if(pre)pre.forEach(k=>{one(k).checked=true});else{boxes().forEach(b=>b.checked=true)}
+  m.addEventListener('change',e=>{const b=e.target;if(!b.dataset||!b.dataset.dl)return;
+    if(b.dataset.dl==='all')boxes().forEach(x=>x.checked=b.checked);
+    else one('all').checked=ch.items.every(([k])=>one(k).checked);
+    sync()});
+  m.addEventListener('click',async e=>{
+    const x=e.target.getAttribute&&e.target.getAttribute('data-dlx');
+    if(e.target===m||x==='cancel'){m.remove();return}
+    if(x!=='ok')return;
+    const all=one('all').checked,sel=ch.items.map(i=>i[0]).filter(k=>one(k).checked);
+    m.remove();if(DLP)return;
+    DLP={k:key,p:0,st:'run'};dlPaint();
+    try{
+      if(all){DLSEG=null;await downloadPdf(true,false)}
+      else{
+        for(let i=0;i<sel.length;i++){
+          DLSEG={i,n:sel.length};
+          const host=document.createElement('div');host.style.cssText='position:absolute;left:-99999px;top:0;width:1200px';
+          host.innerHTML=dlPartsFor(sel[i],ch.cat);document.body.appendChild(host);
+          host.querySelectorAll('table[data-sheet]').forEach(tb=>{const[c,d]=tb.dataset.sheet.split('|');refreshSheet(c,d,host)});
+          const nm=ch.items.find(z=>z[0]===sel[i])[1].replace(' Scoresheet Only','');
+          try{await downloadPdf2(`${catName(ch.cat)} Category · ${nm}`,host)}finally{host.remove()}
+          if(i<sel.length-1)await dlWait(450)}}
+    }catch(err){console.warn(err)}
+    DLSEG=null;if(DLP&&DLP.st!=='done')dlReset()});
+  document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus();sync();return true}
+
 function loadLib(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('load '+src));document.head.appendChild(e)})}
 async function pdfLibs(){
   if(!(window.jspdf&&window.jspdf.jsPDF))await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
@@ -911,7 +963,7 @@ async function downloadPdf2(ttl,root){
   const fn='Voyadores-Tally-'+clean(ttl).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+who+'.pdf';
   {const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90);doc.text(COPY,W/2,H-14,{align:'center'})}}
   await dlStep(96);
-  doc.save(fn);dlDone();toast('PDF downloaded')}
+  doc.save(fn);if(!DLSEG||DLSEG.i===DLSEG.n-1){dlDone();toast(DLSEG&&DLSEG.n>1?DLSEG.n+' PDFs downloaded':'PDF downloaded')}}
 
 /* ---------- events ---------- */
 document.addEventListener('submit',async e=>{
@@ -999,7 +1051,7 @@ document.addEventListener('click',async e=>{
     try{await db.collection('archive').doc(String(v)).delete();toast(`${v} deleted`)}catch(err){console.warn(err)}}
   else if(a==='hdrpick'){S.hslot=+v;const fi=document.getElementById('hdrfile');if(fi)fi.click()}
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
-  else if(a==='download'){if(DLP)return;DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
+  else if(a==='download'){if(DLP)return;if(openDlPicker(t))return;DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
   else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
   else if(a==='install'){installApp()}
