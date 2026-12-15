@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v137';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v138';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -312,6 +312,8 @@ function sideTabs(){
 
 /* nest: on wide screens the second sidebar is folded into the first one, expanding under the selected tab (phones keep the chip rows) */
 window.__nk=window.__nk||{l1:'',l2:''};
+function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh||!window.__nohl||!sh.querySelector('.subtree'))return;
+  sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   const f=document.querySelector('#app .appfoot'),r=sh.getBoundingClientRect(),fh=f?f.offsetHeight:0;
   sh.style.minHeight=Math.max(240,Math.round(window.innerHeight-r.top-fh-12))+'px'}
@@ -407,7 +409,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();dlPaint();nestSide();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();nestSide();nohl();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -957,13 +959,13 @@ window.addEventListener('dberr',()=>{if(S.session)return;const u=document.getEle
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
-  if(a==='cat'){S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
-  else if(a==='sub'){S.sub=v;S.call=false;render()}
+  if(a==='cat'){window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
+  else if(a==='sub'){window.__nohl=false;S.sub=v;S.call=false;render()}
   else if(a==='fcat'){S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
   else if(a==='fsub'){S.fsub=v;S.fall=false;S.fcall=false;render()}
-  else if(a==='sect'){S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
-  else if(a==='atab'){if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
-  else if(a==='asub'){S.aall=false;S.asub=v;render()}
+  else if(a==='sect'){window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
+  else if(a==='atab'){window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
+  else if(a==='asub'){window.__nohl=false;S.aall=false;S.asub=v;render()}
   else if(a==='jsc'){S.jsc=v;S.jall=true;render()}
   else if(a==='jsd'){S.jsd=v;S.jall=false;render()}
   else if(a==='paper'){S.paper=v;render();try{await db.doc('config/paper').set({size:v})}catch(err){console.warn(err)}}
