@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v151';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v153';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -665,7 +665,7 @@ function jlabel(j){return j.fullName||j.username}
 function jsheetView(){
   const c=S.jsc,d=S.jsd,js=judgeList().filter(j=>d==='awards'||does(j,d));
   const dances=[['street','Street Dance'],['pilgrims','Pilgrims Dance'],['awards','Special Awards']];
-  return`<div class="tabs sub no-print" role="tablist">${CATS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${c===k}" data-act="jsc" data-v="${k}">${n} Category</button>`).join('')}</div>
+  return`<div class="tabs sub no-print" role="tablist">${CATS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${c===k}" data-act="jsc" data-v="${k}">${CATIC[k]||''}${n} Category</button>`).join('')}</div>
   <div class="tabs sub no-print" role="tablist">${dances.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${d===k}" data-act="jsd" data-v="${k}">${n}</button>`).join('')}</div>
   ${js.length?js.map(j=>d==='awards'?jsAwards(j,c):jsSheet(j,c,d)).join(''):'<div class="panel empty">No judges assigned to this dance. Set this in Judges Setup.</div>'}`}
 function jsGroupAvg(c,d,nj){
@@ -877,6 +877,15 @@ function openJsPicker(btn){
     try{for(let i=0;i<sel.length;i++){DLSEG={i,n:sel.length};await downloadPdf(sel[i]==='all'||sel[i]==='jall',sel[i]==='jall');if(i<sel.length-1)await dlWait(450)}}catch(err){console.warn(err)}
     DLSEG=null;if(DLP&&DLP.st!=='done')dlReset()});
   document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus();return true}
+/* plain confirmation before a direct download (e.g. the judge's Overall Final Score) */
+function askDl(btn){
+  const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist"><label class="dlall" style="cursor:default"><span>${esc(btn.getAttribute('title')||'Download the Overall Final Score')}</span></label></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok">Confirm</button></div></div>`;
+  m.addEventListener('click',e=>{const x=e.target.getAttribute&&e.target.getAttribute('data-dlx');
+    if(e.target===m||x==='cancel'){m.remove();return}
+    if(x==='ok'){m.remove();btn.dataset.ok='1';btn.click();setTimeout(()=>{delete btn.dataset.ok},0)}});
+  document.body.appendChild(m);m.querySelector('[data-dlx="ok"]').focus()}
 function dlPartsFor(key,cat){
   const s0=S.session;
   if(s0.role==='judge'){const jid=s0.id;return key==='overall'?judgeOverall(jid,cat):key==='awards'?judgeAwards(jid,cat):judgeSheet(jid,cat,key)}
@@ -1078,7 +1087,7 @@ document.addEventListener('click',async e=>{
     try{await db.collection('archive').doc(String(v)).delete();toast(`${v} deleted`)}catch(err){console.warn(err)}}
   else if(a==='hdrpick'){S.hslot=+v;const fi=document.getElementById('hdrfile');if(fi)fi.click()}
   else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
-  else if(a==='download'){if(DLP)return;if(openDlPicker(t))return;DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
+  else if(a==='download'){if(DLP)return;if(openDlPicker(t))return;if(!t.dataset.ok&&S.session&&S.session.role==='judge'&&S.cat==='final'){askDl(t);return}DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
   else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
   else if(a==='install'){installApp()}
