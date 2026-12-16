@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v168';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v170';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -393,7 +393,7 @@ function sideGlide(){
     nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
       const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
       const g={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height};
-      const old=window.__sg[key];window.__sg[key]=g;
+      const old=window.__sg[key];
       if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
@@ -402,10 +402,10 @@ function sideGlide(){
       {const cs=getComputedStyle(b);['backgroundImage','backgroundColor','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','boxShadow','backdropFilter','webkitBackdropFilter'].forEach(p=>{const v=cs[p];if(v)gh.style.setProperty(p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important')})}
       b.classList.add('glidehold');
       /* the highlight follows the REAL tab every frame, so it never lags while the list is still sliding */
-      gh.style.left='0px';gh.style.top='0px';gh.style.transformOrigin='0 0';
+      gh.style.left='0px';gh.style.top='0px';gh.style.transformOrigin='0 0';gh.style.setProperty('transition','none','important');gh.style.setProperty('animation','none','important');
       const live=()=>{const r=b.getBoundingClientRect(),n2=nav.getBoundingClientRect();return{t:r.top-n2.top+nav.scrollTop,l:r.left-n2.left+nav.scrollLeft,w:r.width,h:r.height}};
       const T0=performance.now(),D=520;let stopped=false;
-      const done=()=>{if(stopped)return;stopped=true;gh.remove();b.classList.remove('glidehold');nav.style.position=op;if(b.isConnected)window.__sg[key]=live()};
+      const done=()=>{if(stopped)return;stopped=true;gh.remove();b.classList.remove('glidehold');nav.style.position=op;};
       const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
       const tick=now=>{
         if(stopped)return;
@@ -419,6 +419,10 @@ function sideGlide(){
 
 function render(){
   if(!db){$app.innerHTML='';return}
+  /* remember where each selected tab is shown RIGHT NOW (before the page is rebuilt) - the glide starts from there */
+  {const sg={};document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{const nr=nav.getBoundingClientRect();
+    nav.querySelectorAll('button[aria-current="page"]:not(.glide)').forEach(b=>{const br=b.getBoundingClientRect();sg[i+'|'+b.dataset.act]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height}});
+    nav.querySelectorAll('button.glide').forEach(b=>{const br=b.getBoundingClientRect();sg[i+'|'+b.dataset.act]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height}})});window.__sg=sg}
   document.body.classList.toggle('in',!!S.session);document.documentElement.classList.toggle('hs',!!S.session);
   if(!S.session){$app.innerHTML=loginView();if(window.__placeNet)window.__placeNet();return}
   const s=S.session;
