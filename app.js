@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v158';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v159';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -320,8 +320,8 @@ function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh)retur
     sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
   else if(window.__nohl2)sh.querySelectorAll('.subtree.lvl2 button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
-  const f=document.querySelector('#app .appfoot'),r=sh.getBoundingClientRect(),fh=f?f.offsetHeight:0;
-  sh.style.minHeight=Math.max(240,Math.round(window.innerHeight-r.top-fh-12))+'px'}
+  const f=document.querySelector('#app .appfoot'),fh=f?f.offsetHeight:0,top=sh.getBoundingClientRect().top+window.scrollY;
+  sh.style.setProperty('--sideh',Math.max(240,Math.round(window.innerHeight-top-fh-12))+'px')}
 window.addEventListener('resize',()=>fitSide());
 
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
