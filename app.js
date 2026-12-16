@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v167';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v168';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -401,13 +401,20 @@ function sideGlide(){
       const op=nav.style.position;if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.appendChild(gh);
       {const cs=getComputedStyle(b);['backgroundImage','backgroundColor','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','boxShadow','backdropFilter','webkitBackdropFilter'].forEach(p=>{const v=cs[p];if(v)gh.style.setProperty(p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important')})}
       b.classList.add('glidehold');
-      const dy=old.t-g.t,dx=old.l-g.l,dh=1,dw=1;gh.style.transformOrigin='0 0';
-      const an=gh.animate([
-        {transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})`,offset:0},
-        {transform:`translate(${dx*.45}px,${dy*.45}px) scale(${Math.abs(dx)>2?1.12:1},${Math.abs(dy)>2?1.12:1})`,offset:.45},
-        {transform:'translate(0,0) scale(1,1)',offset:1}],{duration:520,easing:'cubic-bezier(.45,.05,.2,1)'});
-      const done=()=>{gh.remove();b.classList.remove('glidehold');nav.style.position=op};
-      an.onfinish=done;an.oncancel=done;
+      /* the highlight follows the REAL tab every frame, so it never lags while the list is still sliding */
+      gh.style.left='0px';gh.style.top='0px';gh.style.transformOrigin='0 0';
+      const live=()=>{const r=b.getBoundingClientRect(),n2=nav.getBoundingClientRect();return{t:r.top-n2.top+nav.scrollTop,l:r.left-n2.left+nav.scrollLeft,w:r.width,h:r.height}};
+      const T0=performance.now(),D=520;let stopped=false;
+      const done=()=>{if(stopped)return;stopped=true;gh.remove();b.classList.remove('glidehold');nav.style.position=op;if(b.isConnected)window.__sg[key]=live()};
+      const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      const tick=now=>{
+        if(stopped)return;
+        if(!b.isConnected||!gh.isConnected){done();return}
+        const p=Math.min(1,(now-T0)/D),e=ease(p),L=live();
+        const x=old.l+(L.l-old.l)*e,y=old.t+(L.t-old.t)*e,bump=1+.1*Math.sin(Math.PI*p);
+        gh.style.transform=`translate(${x}px,${y}px) scale(${Math.abs(L.l-old.l)>2?bump:1},${Math.abs(L.t-old.t)>2?bump:1})`;
+        if(p<1)requestAnimationFrame(tick);else done()};
+      gh.style.transform=`translate(${old.l}px,${old.t}px)`;requestAnimationFrame(tick);
     })})}
 
 function render(){
