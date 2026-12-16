@@ -773,3 +773,4 @@ html:root .side.side2 button.vsub[data-act="fcat"][data-act="fcat"]:not([aria-cu
 /* v157: no nudge/jump on hover */
 html:root .side button:not(.dlicon):hover,html.mouse:root .side button:not(.dlicon):hover,
 html.mouse:root .side button[aria-current="page"]:not(.dlicon):hover,.titledl .dlicon:hover{transform:none!important}
+.shell.nest>.side:not(.subtree)>*{flex-shrink:0}

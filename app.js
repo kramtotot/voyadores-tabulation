@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v157';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v158';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -335,6 +335,7 @@ function nestSide(){
   const anim=(el,key,slot)=>{if(window.__nk[slot]===key)return;window.__nk[slot]=key;if(!el.animate)return;const h=el.scrollHeight;el.style.overflow='hidden';
     const a=el.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{el.style.overflow=''}};
   let top=first||s2,l2Host=null,l2Anchor=null,l2Key='';
+  if(first&&!s2){sh.classList.add('nest');return}   /* Summary: same sidebar size as the other pages */
   if(first&&s2){
     const cur=first.querySelector('button[aria-current="page"]');if(!cur){return}
     window.__col=window.__col||{};const closed=!!window.__col[cur.dataset.v];
