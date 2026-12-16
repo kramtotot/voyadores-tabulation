@@ -775,7 +775,7 @@ html:root .side button:not(.dlicon):hover,html.mouse:root .side button:not(.dlic
 html.mouse:root .side button[aria-current="page"]:not(.dlicon):hover,.titledl .dlicon:hover{transform:none!important}
 .shell.nest>.side:not(.subtree)>*{flex-shrink:0}
 /* v159: the sidebar is pinned - only the content scrolls */
-html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:64px!important;align-self:start!important;height:var(--sideh,auto)!important;max-height:var(--sideh,none)!important;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var(--stick,64px) + env(safe-area-inset-top,0px))!important;align-self:start!important;height:var(--sideh,auto)!important;max-height:var(--sideh,none)!important;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .shell.nest{min-height:0!important}
 
 /* v163: margins/paddings of the sub-tab groups are registered so they can animate to 0 (an !important rule would otherwise block the animation and leave a snap) */
