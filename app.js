@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v170';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v171';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -419,6 +419,14 @@ function sideGlide(){
 
 function render(){
   if(!db){$app.innerHTML='';return}
+  /* admin: after a refresh, come back to the section and page that was open (nothing highlighted until a sub-tab is picked) */
+  if(S.session&&S.session.role==='admin'){
+    if(!window.__navRestored){window.__navRestored=true;
+      try{const n=JSON.parse(localStorage.getItem('vy_nav')||'null');
+        if(n&&n.atab&&['setup','tabulation','judges','printing','elem','hs','jsheet','summary'].includes(n.atab)){
+          Object.assign(S,{atab:n.atab,last:n.last||{},asub:n.asub||S.asub,aall:n.aall!==false,jsc:n.jsc||S.jsc,jsd:n.jsd||S.jsd,jall:n.jall!==false});
+          window.__nohl=n.atab!=='summary'}}catch(e){}}
+    else{try{localStorage.setItem('vy_nav',JSON.stringify({atab:S.atab,last:S.last,asub:S.asub,aall:S.aall,jsc:S.jsc,jsd:S.jsd,jall:S.jall}))}catch(e){}}}
   /* remember where each selected tab is shown RIGHT NOW (before the page is rebuilt) - the glide starts from there */
   {const sg={};document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{const nr=nav.getBoundingClientRect();
     nav.querySelectorAll('button[aria-current="page"]:not(.glide)').forEach(b=>{const br=b.getBoundingClientRect();sg[i+'|'+b.dataset.act]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height}});
