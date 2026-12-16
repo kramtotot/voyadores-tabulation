@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v160';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v162';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -333,7 +333,7 @@ function nestSide(){
   const rowOf=b=>b.closest('.sidrow')||b;
   const isGrp=n=>n.classList&&(n.classList.contains('sl')||n.classList.contains('shareopt')||(n.matches&&(n.matches('button.vsub')||n.matches('.sidrow:has(button.vsub)'))));
   const anim=(el,key,slot)=>{if(window.__nk[slot]===key)return;window.__nk[slot]=key;if(!el.animate)return;const h=el.scrollHeight;el.style.overflow='hidden';
-    const a=el.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{el.style.overflow=''}};
+    const a=el.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'},{height:h+'px',opacity:1}],{duration:520,easing:'cubic-bezier(.45,0,.35,1)'});a.onfinish=a.oncancel=()=>{el.style.overflow=''}};
   let top=first||s2,l2Host=null,l2Anchor=null,l2Key='';
   if(first&&!s2){sh.classList.add('nest');return}   /* Summary: same sidebar size as the other pages */
   if(first&&s2){
@@ -890,7 +890,7 @@ function collapseOld(sel,yes){
   const el=yes&&!window.matchMedia('(max-width:900px)').matches?document.querySelector('#app '+sel):null;
   if(!el||!el.animate)return Promise.resolve();
   const h=el.getBoundingClientRect().height;el.style.overflow='hidden';
-  return new Promise(res=>{const an=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px'}],{duration:560,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});an.onfinish=an.oncancel=()=>res()})}
+  return new Promise(res=>{const an=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:560,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'});an.onfinish=an.oncancel=()=>res()})}
 /* plain confirmation before a direct download (e.g. the judge's Overall Final Score) */
 function askDl(btn,label,run){
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -1084,7 +1084,7 @@ document.addEventListener('click',async e=>{
   else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!window.matchMedia('(max-width:900px)').matches){
     window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
     const sub=document.querySelector('#app .subtree.lvl1');
-    if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:500,easing:'ease'});an.onfinish=()=>render()}else render()}
+    if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:500,easing:'ease'});an.onfinish=()=>render()}else render()}
   else if(a==='sect'){window.__col={};await collapseOld('.subtree.lvl1',true);window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
   else if(a==='atab'&&v===S.atab&&!window.__nohl&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('p|'+v)}
   else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__col2={};window.__nohl2=true;window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
