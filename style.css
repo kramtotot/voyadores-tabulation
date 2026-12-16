@@ -654,7 +654,7 @@ html:root[data-theme] .side.side2 button.glidehold.glidehold.glidehold.glidehold
 .side .subtree{position:static!important;display:flex;flex-direction:column;gap:3px;overflow:visible;
  border:0!important;border-left:1px solid rgba(168,85,247,.38)!important;border-radius:0!important;background:none!important;box-shadow:none!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;max-height:none!important;width:auto!important;top:auto!important;
- padding:2px 0 4px 8px!important;margin:3px 0 6px 18px!important}
+ padding:var(--sp-t) 0 var(--sp-b) 8px!important;margin:var(--sm-t) 0 var(--sm-b) 18px!important}
 .side .subtree.lvl2{margin-left:12px!important}
 .side .subtree::before,.side .subtree::after{display:none!important}
 .side .subtree .sl{height:1px;padding:0;margin:5px 4px;font-size:0;line-height:0;background:rgba(168,85,247,.22);border:0}
@@ -777,3 +777,9 @@ html.mouse:root .side button[aria-current="page"]:not(.dlicon):hover,.titledl .d
 /* v159: the sidebar is pinned - only the content scrolls */
 html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:64px!important;align-self:start!important;height:var(--sideh,auto)!important;max-height:var(--sideh,none)!important;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .shell.nest{min-height:0!important}
+
+/* v163: margins/paddings of the sub-tab groups are registered so they can animate to 0 (an !important rule would otherwise block the animation and leave a snap) */
+@property --sp-t{syntax:'<length>';inherits:false;initial-value:2px}
+@property --sp-b{syntax:'<length>';inherits:false;initial-value:4px}
+@property --sm-t{syntax:'<length>';inherits:false;initial-value:3px}
+@property --sm-b{syntax:'<length>';inherits:false;initial-value:6px}

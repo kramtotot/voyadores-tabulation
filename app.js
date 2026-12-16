@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v162';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v166';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -316,6 +316,7 @@ window.__nk=window.__nk||{l1:'',l2:''};
 ['pointermove','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){if(!document.documentElement.classList.contains('mouse'))document.documentElement.classList.add('mouse')}else if(e.pointerType==='touch'){document.documentElement.classList.remove('mouse')}},{passive:true}));
 function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   if(window.__nohl&&sh.querySelector('.subtree')){
+    window.__pend2=null;
     sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
     sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
   else if(window.__nohl2)sh.querySelectorAll('.subtree.lvl2 button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
@@ -333,7 +334,7 @@ function nestSide(){
   const rowOf=b=>b.closest('.sidrow')||b;
   const isGrp=n=>n.classList&&(n.classList.contains('sl')||n.classList.contains('shareopt')||(n.matches&&(n.matches('button.vsub')||n.matches('.sidrow:has(button.vsub)'))));
   const anim=(el,key,slot)=>{if(window.__nk[slot]===key)return;window.__nk[slot]=key;if(!el.animate)return;const h=el.scrollHeight;el.style.overflow='hidden';
-    const a=el.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'},{height:h+'px',opacity:1}],{duration:520,easing:'cubic-bezier(.45,0,.35,1)'});a.onfinish=a.oncancel=()=>{el.style.overflow=''}};
+    const a=el.animate([{height:'0px',opacity:0,'--sp-t':'0px','--sp-b':'0px','--sm-t':'0px','--sm-b':'0px'},{height:h+'px',opacity:1}],{duration:520,easing:'cubic-bezier(.45,0,.35,1)'});a.onfinish=a.oncancel=()=>{el.style.overflow=''}};
   let top=first||s2,l2Host=null,l2Anchor=null,l2Key='';
   if(first&&!s2){sh.classList.add('nest');return}   /* Summary: same sidebar size as the other pages */
   if(first&&s2){
@@ -356,7 +357,7 @@ function nestSide(){
   if(l2Host&&l2Anchor){
     const grp=[...l2Host.children].filter(isGrp);
     if(grp.length&&window.__col2&&window.__col2[l2Key]){grp.forEach(n=>n.remove());l2Anchor.classList.add('collapsed');l2Anchor.insertAdjacentHTML('beforeend',CHEV);window.__nk.l2=''}
-    else if(grp.length){const s=mk('lvl2');grp.forEach(n=>s.appendChild(n));rowOf(l2Anchor).after(s);l2Anchor.insertAdjacentHTML('beforeend',CHEV);anim(s,l2Key,'l2')}
+    else if(grp.length){const s=mk('lvl2');grp.forEach(n=>s.appendChild(n));rowOf(l2Anchor).after(s);l2Anchor.insertAdjacentHTML('beforeend',CHEV);window.__pend2=()=>anim(s,l2Key,'l2')}
     else window.__nk.l2=l2Key;
   }
 }
@@ -427,7 +428,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();dlPaint();nestSide();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();nestSide();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}if(window.__pend2){const f=window.__pend2;window.__pend2=null;f()}placeGhost();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -884,13 +885,28 @@ function openJsPicker(btn){
 /* the open group folds up (height + fade) before the next tab opens, so the tab below glides up instead of jumping */
 async function toggleGroup(key){
   window.__col2=window.__col2||{};const shut=!window.__col2[key];window.__col2[key]=shut;
-  if(shut)await collapseOld('.subtree.lvl2',true);
+  if(shut)collapseOld('.subtree.lvl2',true);
   render()}
 function collapseOld(sel,yes){
+  /* old group = a collapsing ghost copy placed where it was, while the new group expands at the same time */
+  window.__gh=null;
   const el=yes&&!window.matchMedia('(max-width:900px)').matches?document.querySelector('#app '+sel):null;
   if(!el||!el.animate)return Promise.resolve();
-  const h=el.getBoundingClientRect().height;el.style.overflow='hidden';
-  return new Promise(res=>{const an=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:560,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'});an.onfinish=an.oncancel=()=>res()})}
+  const prev=el.previousElementSibling,a=prev&&(prev.matches('button')?prev:[...prev.querySelectorAll('button')].find(b=>!b.classList.contains('dlicon')));
+  const cl=el.cloneNode(true);
+  cl.querySelectorAll('[data-act]').forEach(x=>x.removeAttribute('data-act'));cl.querySelectorAll('[aria-current]').forEach(x=>x.removeAttribute('aria-current'));
+  cl.querySelectorAll('.glide,.dlicon').forEach(x=>x.remove());cl.setAttribute('aria-hidden','true');
+  window.__gh={el:cl,h:el.getBoundingClientRect().height,act:a&&a.dataset.act,v:a&&a.dataset.v};
+  return Promise.resolve()}
+function placeGhost(){
+  const g=window.__gh;window.__gh=null;if(!g)return;
+  const sh=document.querySelector('#app .shell');if(!sh||!g.act)return;
+  const b=sh.querySelector(`button[data-act="${g.act}"][data-v="${g.v}"]:not(.dlicon)`);if(!b)return;
+  const row=b.closest('.sidrow')||b;row.after(g.el);
+  g.el.style.cssText+=';overflow:hidden;pointer-events:none';
+  const gap=parseFloat(getComputedStyle(row.parentElement).rowGap)||0;   /* the extra ghost child adds one flex gap: cancel it so nothing below moves */
+  const an=g.el.animate([{height:g.h+'px',opacity:1,'--sm-b':(6-gap)+'px'},{height:'0px',opacity:0,'--sp-t':'0px','--sp-b':'0px','--sm-t':'0px','--sm-b':(-gap)+'px'}],{duration:520,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'});
+  an.onfinish=an.oncancel=()=>g.el.remove()}
 /* plain confirmation before a direct download (e.g. the judge's Overall Final Score) */
 function askDl(btn,label,run){
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -1083,8 +1099,7 @@ document.addEventListener('click',async e=>{
   else if(a==='fsub'){window.__nohl2=false;S.fsub=v;S.fall=false;S.fcall=false;render()}
   else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!window.matchMedia('(max-width:900px)').matches){
     window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
-    const sub=document.querySelector('#app .subtree.lvl1');
-    if(open&&sub&&sub.animate){const h=sub.scrollHeight;sub.style.overflow='hidden';const an=sub.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:500,easing:'ease'});an.onfinish=()=>render()}else render()}
+    if(open)collapseOld('.subtree.lvl1',true);render()}
   else if(a==='sect'){window.__col={};await collapseOld('.subtree.lvl1',true);window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
   else if(a==='atab'&&v===S.atab&&!window.__nohl&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('p|'+v)}
   else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__col2={};window.__nohl2=true;window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
