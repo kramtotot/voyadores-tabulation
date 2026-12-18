@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v172';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v173';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -401,7 +401,7 @@ function placeDl(){
 window.__sg=window.__sg||{};
 function sideGlide(){
   const reduce=false; /* the tab glide always plays, even if the device asks for reduced motion */
-  document.querySelectorAll('#app .side:not(.subtree):not(.ctabs)').forEach((nav,i)=>{
+  document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{
     const nr=nav.getBoundingClientRect();
     nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
       const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
@@ -410,15 +410,15 @@ function sideGlide(){
       if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
-      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px!important;min-width:${g.w}px!important;height:${g.h}px!important;margin:0;pointer-events:none;z-index:0`;
-      const op=nav.style.position;if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.appendChild(gh);
+      gh.style.cssText=`position:absolute;left:${g.l}px;top:${g.t}px;width:${g.w}px!important;min-width:${g.w}px!important;height:${g.h}px!important;margin:0;pointer-events:none;z-index:${nav.classList.contains('ctabs')?-1:0}`;
+      const op=nav.style.position;if(getComputedStyle(nav).position==='static'){nav.style.setProperty('position','relative','important');nav.style.setProperty('top','auto','important');nav.style.setProperty('bottom','auto','important')}nav.appendChild(gh);
       {const cs=getComputedStyle(b);['backgroundImage','backgroundColor','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','boxShadow','backdropFilter','webkitBackdropFilter'].forEach(p=>{const v=cs[p];if(v)gh.style.setProperty(p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important')})}
       b.classList.add('glidehold');
       /* the highlight follows the REAL tab every frame, so it never lags while the list is still sliding */
       gh.style.left='0px';gh.style.top='0px';gh.style.transformOrigin='0 0';gh.style.setProperty('transition','none','important');gh.style.setProperty('animation','none','important');
       const live=()=>{const r=b.getBoundingClientRect(),n2=nav.getBoundingClientRect();return{t:r.top-n2.top+nav.scrollTop,l:r.left-n2.left+nav.scrollLeft,w:r.width,h:r.height}};
       const T0=performance.now(),D=520;let stopped=false;
-      const done=()=>{if(stopped)return;stopped=true;gh.remove();b.classList.remove('glidehold');nav.style.position=op;};
+      const done=()=>{if(stopped)return;stopped=true;gh.remove();b.classList.remove('glidehold');nav.style.removeProperty('position');nav.style.removeProperty('top');nav.style.removeProperty('bottom');if(op)nav.style.position=op;};
       const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
       const tick=now=>{
         if(stopped)return;
