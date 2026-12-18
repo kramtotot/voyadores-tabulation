@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v171';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v172';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -311,6 +311,7 @@ function sideTabs(){
 
 
 /* nest: on wide screens the second sidebar is folded into the first one, expanding under the selected tab (phones keep the chip rows) */
+function isPhone(){return window.matchMedia('(max-width:900px)').matches||document.documentElement.classList.contains('fp')}
 window.__nk=window.__nk||{l1:'',l2:''};
 /* a real mouse/pen moving over the page turns the hover effects on, whatever the device reports */
 ['pointermove','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){if(!document.documentElement.classList.contains('mouse'))document.documentElement.classList.add('mouse')}else if(e.pointerType==='touch'){document.documentElement.classList.remove('mouse')}},{passive:true}));
@@ -320,6 +321,18 @@ function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh)retur
     sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
     sh.querySelectorAll('.subtree button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
   else if(window.__nohl2)sh.querySelectorAll('.subtree.lvl2 button[aria-current="page"]').forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'})}
+/* phone: the menu / category tabs become CONNECTED tabs - the selected one flows into the card below it */
+function mobTabs(){
+  const sh=document.querySelector('#app .shell');if(!sh||!isPhone())return;
+  const first=sh.querySelector(':scope>.side:not(.side2)'),s2=sh.querySelector(':scope>.side2'),main=sh.querySelector(':scope>.main');
+  if(first){first.classList.add('ctabs');(s2||main)&&(s2||main).classList.add('cjoin');return}
+  if(!s2)return;
+  const cats=[...s2.querySelectorAll('button[data-act="cat"]')];if(!cats.length)return;
+  const strip=document.createElement('nav');strip.className='side ctabs';
+  cats.forEach(b=>{const r=b.closest('.sidrow');strip.appendChild(b);if(r&&!r.querySelector('button:not(.dlicon)'))r.remove()});
+  const l=s2.querySelector(':scope>.sl');if(l)l.remove();
+  sh.insertBefore(strip,s2);
+  if(!s2.children.length){s2.remove();main&&main.classList.add('cjoin')}else s2.classList.add('cjoin')}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   const f=document.querySelector('#app .appfoot'),fh=f?f.offsetHeight:0,top=sh.getBoundingClientRect().top+window.scrollY;
   const bar=document.querySelector('.bar');sh.style.setProperty('--stick',((bar?bar.offsetHeight:52)+12)+'px');
@@ -328,7 +341,7 @@ window.addEventListener('resize',()=>fitSide());
 
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function nestSide(){
-  if(window.matchMedia('(max-width:900px)').matches)return;
+  if(isPhone())return;
   const sh=document.querySelector('#app .shell');if(!sh)return;
   const first=sh.querySelector(':scope>.side:not(.side2)'),s2=sh.querySelector(':scope>.side2');
   const mk=l=>{const d=document.createElement('div');d.className='side side2 subtree '+l;return d};
@@ -362,8 +375,8 @@ function nestSide(){
     else window.__nk.l2=l2Key;
   }
 }
-let __wide=!window.matchMedia('(max-width:900px)').matches;
-window.addEventListener('resize',()=>{const w=!window.matchMedia('(max-width:900px)').matches;if(w!==__wide){__wide=w;if(S.session)render()}});
+let __wide=!isPhone();
+window.addEventListener('resize',()=>{const w=!isPhone();if(w!==__wide){__wide=w;if(S.session)render()}});
 
 /* download icon: lives in the sidebar beside the selected title (left side), only for the selected one */
 function placeDl(){
@@ -388,7 +401,7 @@ function placeDl(){
 window.__sg=window.__sg||{};
 function sideGlide(){
   const reduce=false; /* the tab glide always plays, even if the device asks for reduced motion */
-  document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{
+  document.querySelectorAll('#app .side:not(.subtree):not(.ctabs)').forEach((nav,i)=>{
     const nr=nav.getBoundingClientRect();
     nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
       const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
@@ -448,7 +461,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();dlPaint();nestSide();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}if(window.__pend2){const f=window.__pend2;window.__pend2=null;f()}placeGhost();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();nestSide();mobTabs();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}if(window.__pend2){const f=window.__pend2;window.__pend2=null;f()}placeGhost();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
@@ -910,7 +923,7 @@ async function toggleGroup(key){
 function collapseOld(sel,yes){
   /* old group = a collapsing ghost copy placed where it was, while the new group expands at the same time */
   window.__gh=null;
-  const el=yes&&!window.matchMedia('(max-width:900px)').matches?document.querySelector('#app '+sel):null;
+  const el=yes&&!isPhone()?document.querySelector('#app '+sel):null;
   if(!el||!el.animate)return Promise.resolve();
   const prev=el.previousElementSibling,a=prev&&(prev.matches('button')?prev:[...prev.querySelectorAll('button')].find(b=>!b.classList.contains('dlicon')));
   const cl=el.cloneNode(true);
@@ -1112,16 +1125,16 @@ window.addEventListener('dberr',()=>{if(S.session)return;const u=document.getEle
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
-  if(a==='cat'&&v===S.cat&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('c|'+v)}
+  if(a==='cat'&&v===S.cat&&!isPhone()){await toggleGroup('c|'+v)}
   else if(a==='cat'){await collapseOld('.subtree.lvl2',v!==S.cat);window.__col2={};window.__nohl2=true;window.__nohl=false;S.cat=v;if(v!=='final'){S.sub='street';S.call=true}else S.fall=true;render()}
   else if(a==='sub'){window.__nohl2=false;window.__nohl=false;S.sub=v;S.call=false;render()}
   else if(a==='fcat'){window.__nohl2=false;S.fcat=v;S.fsub='street';S.fall=false;S.fcall=true;render()}
   else if(a==='fsub'){window.__nohl2=false;S.fsub=v;S.fall=false;S.fcall=false;render()}
-  else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!window.matchMedia('(max-width:900px)').matches){
+  else if(a==='sect'&&v!=='summary'&&v===sectOf(S.atab)&&!isPhone()){
     window.__col=window.__col||{};const open=!window.__col[v];window.__col[v]=open;
     if(open)collapseOld('.subtree.lvl1',true);render()}
   else if(a==='sect'){window.__col={};await collapseOld('.subtree.lvl1',true);window.__nohl=(v!=='summary');S.last=S.last||{};S.last[sectOf(S.atab)]=S.atab;S.atab=(S.last[v])||(v==='setup'?'setup':v==='summary'?'summary':'elem');if(v==='scores'&&(S.atab==='elem'||S.atab==='hs')){S.asub='street';S.aall=true}if(S.atab==='jsheet')S.jall=true;S.msg='';S.confirm=null;render()}
-  else if(a==='atab'&&v===S.atab&&!window.__nohl&&!window.matchMedia('(max-width:900px)').matches){await toggleGroup('p|'+v)}
+  else if(a==='atab'&&v===S.atab&&!window.__nohl&&!isPhone()){await toggleGroup('p|'+v)}
   else if(a==='atab'){await collapseOld('.subtree.lvl2',v!==S.atab);window.__col2={};window.__nohl2=true;window.__nohl=false;if(v==='jsheet')S.jall=true;if(v==='elem'||v==='hs'){S.asub='street';S.aall=true}S.atab=v;S.msg='';S.confirm=null;render()}
   else if(a==='asub'){window.__nohl2=false;window.__nohl=false;S.aall=false;S.asub=v;render()}
   else if(a==='jsc'){window.__nohl2=false;S.jsc=v;S.jall=true;render()}

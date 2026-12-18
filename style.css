@@ -783,3 +783,32 @@ html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var
 @property --sp-b{syntax:'<length>';inherits:false;initial-value:4px}
 @property --sm-t{syntax:'<length>';inherits:false;initial-value:3px}
 @property --sm-b{syntax:'<length>';inherits:false;initial-value:6px}
+/* v172: phone - connected tabs (the selected tab flows into the card under it) */
+@media (max-width:900px){
+ .shell{--cj:#f8f5ff}
+ :root[data-theme="dark"] .shell{--cj:#241450}
+ :root:root .shell>.side.ctabs{display:flex!important;flex-direction:row!important;align-items:flex-end;gap:4px!important;padding:8px 8px 0!important;margin:0 0 -8px!important;border:0!important;border-radius:18px 18px 0 0!important;
+  background:linear-gradient(135deg,#6d3fd0,#a855f7)!important;box-shadow:0 8px 20px rgba(109,63,208,.28)!important;overflow:visible!important;max-height:none!important;height:auto!important;position:relative!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:2}
+ :root[data-theme="dark"]:root .shell>.side.ctabs{background:linear-gradient(135deg,#3b2084,#6d3fd0)!important;box-shadow:0 8px 20px rgba(0,0,0,.4)!important}
+ :root:root .shell>.ctabs button{flex:1 1 0!important;min-width:0;display:flex!important;align-items:center;justify-content:center;gap:6px!important;padding:12px 4px 11px!important;margin:0!important;
+  border:0!important;border-radius:14px 14px 0 0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  color:rgba(255,255,255,.86)!important;font-size:13.5px!important;font-weight:700;white-space:nowrap;position:relative;transform:none!important}
+ :root:root .shell>.ctabs button svg{width:18px!important;height:18px!important;flex:none}
+ :root:root .shell>.ctabs button .chev{display:none!important}
+ :root:root .shell>.ctabs button[aria-current="page"]{background:var(--cj)!important;color:#4a2a97!important;box-shadow:none!important}
+ :root[data-theme="dark"]:root .shell>.ctabs button[aria-current="page"]{color:#e4d7ff!important}
+ :root:root .shell>.ctabs button[aria-current="page"]::before,:root:root .shell>.ctabs button[aria-current="page"]::after{content:'';display:block!important;position:absolute;bottom:0;width:14px;height:14px;pointer-events:none;border:0;background-color:transparent}
+ :root:root .shell>.ctabs button[aria-current="page"]::before{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--cj) 14px)!important}
+ :root:root .shell>.ctabs button[aria-current="page"]::after{right:-14px;left:auto;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--cj) 14px)!important}
+ :root:root .shell>.ctabs button[aria-current="page"]:first-child::before,:root:root .shell>.ctabs button[aria-current="page"]:last-child::after{display:none!important}
+ :root:root .shell>.cjoin{background:var(--cj)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0 0 18px 18px!important;border-top:0!important;padding-top:16px!important;position:relative;z-index:1}
+ :root:root .shell>.main.cjoin{border-radius:0 0 18px 18px!important}
+}
+@media (max-width:900px){
+ html:root:root .shell>.side.ctabs{width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-self:stretch!important}
+ html:root:root .shell>.ctabs button:not([aria-current="page"]),html:root:root .shell>.ctabs button:not([aria-current="page"]) *{color:rgba(255,255,255,.88)!important}
+ html:root:root .shell>.ctabs button[aria-current="page"],html:root:root .shell>.ctabs button[aria-current="page"] *{color:#4a2a97!important}
+ html[data-theme="dark"]:root .shell>.ctabs button[aria-current="page"],html[data-theme="dark"]:root .shell>.ctabs button[aria-current="page"] *{color:#e4d7ff!important}
+ html:root:root .shell>.ctabs button{font-size:12.5px!important;padding:12px 2px 11px!important;gap:4px!important}
+ html:root:root .shell>.ctabs button svg{width:16px!important;height:16px!important}
+}
