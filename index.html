@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>Voyadores Festival Tabulation</title>
+<meta name="theme-color" content="#2c1b5a"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voyadores">
+<style>html{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<script>try{if(localStorage.getItem('tally.session'))document.documentElement.className='hs'}catch(e){}</script>
+<div class="wrap" id="app"><div class="loginbg" aria-hidden="true"><i class="s7"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i><i class="s8"></i><i class="s9"></i></div><span style="visibility:hidden">Loading tabulator…</span></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+<script>setTimeout(function(){var a=document.getElementById('app');if(a&&/Loading tabulator/.test(a.textContent))a.innerHTML='<div style="padding:24px;font-family:sans-serif;color:#b3261e">The tabulator could not start. Check the internet connection and the Firebase settings in this file, then reload.</div>'},12000)</script>
+</body></html>
