@@ -792,7 +792,8 @@ html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var
  :root[data-theme="dark"]:root .shell>.side.ctabs{background:linear-gradient(135deg,#3b2084,#6d3fd0)!important;box-shadow:0 8px 20px rgba(0,0,0,.4)!important}
  :root:root .shell>.ctabs button{flex:1 1 0!important;min-width:0;display:flex!important;align-items:center;justify-content:center;gap:6px!important;padding:12px 4px 11px!important;margin:0!important;
   border:0!important;border-radius:14px 14px 0 0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;
-  color:rgba(255,255,255,.86)!important;font-size:13.5px!important;font-weight:700;white-space:nowrap;position:relative;transform:none!important}
+  color:rgba(255,255,255,.86)!important;font-size:13.5px!important;font-weight:700;white-space:nowrap;position:relative}
+ :root:root .shell>.ctabs button:not(.glide){transform:none!important}
  :root:root .shell>.ctabs button svg{width:18px!important;height:18px!important;flex:none}
  :root:root .shell>.ctabs button .chev{display:none!important}
  :root:root .shell>.ctabs button[aria-current="page"]{background:var(--cj)!important;color:#4a2a97!important;box-shadow:none!important}
@@ -818,4 +819,9 @@ html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var
  html:root:root:root .shell>.ctabs button.glidehold[aria-current="page"]::before,html:root:root:root .shell>.ctabs button.glidehold[aria-current="page"]::after{display:none!important}
  html:root:root .shell>.ctabs button.glide[aria-current="page"]:last-child::after{display:block!important}
  html:root:root .shell>.ctabs button.glide{color:transparent!important}
+}
+
+@media (max-width:900px){
+ html:root:root .shell>.side.ctabs{overflow:hidden!important}
+ html:root:root:root .shell>.ctabs button.glide{position:absolute!important}
 }
