@@ -825,3 +825,6 @@ html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var
  html:root:root .shell>.side.ctabs{overflow:hidden!important}
  html:root:root:root .shell>.ctabs button.glide{position:absolute!important}
 }
+@media (max-width:900px){
+ html:root:root:root .shell>.ctabs button,html:root:root:root .shell>.ctabs button::before,html:root:root:root .shell>.ctabs button::after{transition:none!important;animation:none!important}
+}
