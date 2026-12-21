@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v175';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v177';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -315,7 +315,11 @@ function isPhone(){return window.matchMedia('(max-width:900px)').matches||docume
 window.__nk=window.__nk||{l1:'',l2:''};
 /* a real mouse/pen moving over the page turns the hover effects on, whatever the device reports */
 ['pointermove','pointerover'].forEach(ev=>document.addEventListener(ev,e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){if(!document.documentElement.classList.contains('mouse'))document.documentElement.classList.add('mouse')}else if(e.pointerType==='touch'){document.documentElement.classList.remove('mouse')}},{passive:true}));
-function nohl(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
+function nohl(){const sh=document.querySelector('#app .shell.nest');
+  if(!sh){ /* phone: same rule - a newly picked main tab / page shows no highlighted sub-tab until one is tapped */
+    const s2=document.querySelector('#app .shell>.side2');if(!s2)return;
+    const clr=q=>s2.querySelectorAll(q).forEach(b=>{b.removeAttribute('aria-current');b.dataset.nohl='1'});
+    if(window.__nohl)clr('button[aria-current="page"]');else if(window.__nohl2)clr('button.vsub[aria-current="page"]');return}
   if(window.__nohl&&sh.querySelector('.subtree')){
     window.__pend2=null;
     sh.querySelectorAll('.subtree.lvl2').forEach(x=>x.remove());sh.querySelectorAll('.subtree .dlicon').forEach(x=>x.remove());
@@ -959,7 +963,7 @@ function openDlPicker(btn){
   const ch=dlChoices();if(!ch)return false;
   const key=dlKey(btn);
   if(s0.role==='judge'){   /* judges: one plain confirmation, everything of theirs in one PDF */
-    askDl(btn,'Download my Scoresheet',async()=>{if(DLP)return;DLP={k:key,p:0,st:'run'};dlPaint();
+    askDl(btn,`Download my Score sheet (${catName(ch.cat)} Category)`,async()=>{if(DLP)return;DLP={k:key,p:0,st:'run'};dlPaint();
       try{DLSEG=null;await downloadPdf(true,false)}catch(err){console.warn(err)}
       if(DLP&&DLP.st!=='done')dlReset()});
     return true}
