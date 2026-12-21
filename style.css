@@ -828,3 +828,19 @@ html:root .shell.nest>.side:not(.subtree){position:sticky!important;top:calc(var
 @media (max-width:900px){
  html:root:root:root .shell>.ctabs button,html:root:root:root .shell>.ctabs button::before,html:root:root:root .shell>.ctabs button::after{transition:none!important;animation:none!important}
 }
+/* v178: edge fade + swipe chevron on tables that scroll sideways */
+.swrap{position:relative;min-width:0;max-width:100%}
+.swl,.swr{position:absolute;top:1px;bottom:1px;display:flex;align-items:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
+.swr{right:1px;width:64px;justify-content:flex-end;padding-right:6px;border-radius:0 8px 8px 0;background:linear-gradient(to left,rgba(124,77,219,.38),rgba(124,77,219,0))}
+.swl{left:1px;width:34px;padding-left:4px;border-radius:8px 0 0 8px;background:linear-gradient(to right,rgba(124,77,219,.32),rgba(124,77,219,0))}
+.swrap.more .swr,.swrap.less .swl{opacity:1}
+.swr b{font-size:11px;font-weight:800;color:#fff;background:#7c4ddb;border-radius:999px 0 0 999px;padding:3px 4px 3px 8px;margin-right:-2px;letter-spacing:.2px;box-shadow:0 2px 8px rgba(124,77,219,.5)}
+.swr i,.swl i{font-style:normal;font-size:22px;line-height:1;font-weight:800;color:#fff;background:#7c4ddb;border-radius:0 999px 999px 0;padding:0 7px 3px 2px;box-shadow:0 2px 8px rgba(124,77,219,.5)}
+.swl i{border-radius:999px;padding:0 7px 3px;font-size:20px}
+.swrap.more .swr i{animation:swnudge 1.3s ease-in-out infinite}
+@keyframes swnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+html[data-theme="dark"] .swr{background:linear-gradient(to left,rgba(168,120,255,.42),rgba(168,120,255,0))}
+html[data-theme="dark"] .swl{background:linear-gradient(to right,rgba(168,120,255,.36),rgba(168,120,255,0))}
+@media (prefers-reduced-motion:reduce){.swrap.more .swr i{animation:none}}
+.swr,.swl{align-items:flex-start;padding-top:62px}
+.swr{padding-right:6px}.swl{padding-left:4px}

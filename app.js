@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v177';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v178';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -337,6 +337,15 @@ function mobTabs(){
   const l=s2.querySelector(':scope>.sl');if(l)l.remove();
   sh.insertBefore(strip,s2);
   if(!s2.children.length){s2.remove();main&&main.classList.add('cjoin')}else s2.classList.add('cjoin')}
+/* wide tables: show a fade + swipe chevron on the edge that still has hidden columns */
+function scrollHints(){
+  document.querySelectorAll('#app .scroll').forEach(sc=>{
+    if(sc.parentElement&&sc.parentElement.classList.contains('swrap'))return;
+    const w=document.createElement('div');w.className='swrap';sc.parentNode.insertBefore(w,sc);w.appendChild(sc);
+    w.insertAdjacentHTML('beforeend','<span class="swl" aria-hidden="true"><i>\u2039</i></span><span class="swr" aria-hidden="true"><b>Swipe</b><i>\u203a</i></span>');
+    const upd=()=>{const m=sc.scrollWidth-sc.clientWidth;w.classList.toggle('more',m>4&&sc.scrollLeft<m-4);w.classList.toggle('less',sc.scrollLeft>4)};
+    sc.addEventListener('scroll',upd,{passive:true});upd();setTimeout(upd,250);setTimeout(upd,1200);
+    if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(sc);if(sc.firstElementChild)ro.observe(sc.firstElementChild)}})}
 function fitSide(){const sh=document.querySelector('#app .shell.nest');if(!sh)return;
   const f=document.querySelector('#app .appfoot'),fh=f?f.offsetHeight:0,top=sh.getBoundingClientRect().top+window.scrollY;
   const bar=document.querySelector('.bar');sh.style.setProperty('--stick',((bar?bar.offsetHeight:52)+12)+'px');
@@ -465,7 +474,7 @@ function render(){
     ${s.role==='admin'&&(S.atab==='elem'||S.atab==='hs')?`<div class="print-only sig">${judgeList().map(j=>`<div><b>${esc(j.fullName||j.username)}</b><br><i>Judge ${j.n}</i></div>`).join('')}<div><i>Tabulator</i></div></div>`:''}
     ${s.role==='judge'?`<div class="print-only sig"><div><b>${esc(me.fullName||me.username||'')}</b><br><i>Judge signature</i></div></div>`:''}
     <footer class="appfoot">${COPY}</footer>`;
-  sideTabs();placeDl();dlPaint();nestSide();mobTabs();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}if(window.__pend2){const f=window.__pend2;window.__pend2=null;f()}placeGhost();fitSide();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
+  sideTabs();placeDl();dlPaint();nestSide();mobTabs();nohl();if(window.__pend){const f=window.__pend;window.__pend=null;f()}if(window.__pend2){const f=window.__pend2;window.__pend2=null;f()}placeGhost();fitSide();scrollHints();sideGlide();fitPins();if(window.__placeNet)window.__placeNet();
 }
 function fitPins(){const r=document.documentElement.style;const go=()=>{const b=$app.querySelector('.bar'),t=$app.querySelector('.tabs:not(.sub)');r.setProperty('--barh',b?b.offsetHeight+'px':'0px');r.setProperty('--tabh',t?t.offsetHeight+'px':'0px')};go();setTimeout(go,60)}
 window.addEventListener('resize',()=>{if(S.session)fitPins()});
