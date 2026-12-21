@@ -852,3 +852,9 @@ html[data-theme="dark"] .swl{background:linear-gradient(to right,rgba(168,120,25
 .swrap.less::before{left:1px;border-radius:8px 0 0 8px;background:linear-gradient(to right,rgba(124,77,219,.26),rgba(124,77,219,0))}
 html[data-theme="dark"] .swrap.more::after{background:linear-gradient(to left,rgba(168,120,255,.34),rgba(168,120,255,0))}
 html[data-theme="dark"] .swrap.less::before{background:linear-gradient(to right,rgba(168,120,255,.3),rgba(168,120,255,0))}
+/* v179b: one continuous neon outline around the connected tab strip + its card */
+@media (max-width:900px){
+ html:root:root .shell>.side.ctabs{border:1.5px solid #a855f7!important;border-bottom:0!important;box-shadow:0 -2px 14px rgba(168,85,247,.45),-2px 0 12px rgba(168,85,247,.3),2px 0 12px rgba(168,85,247,.3)!important}
+ html:root:root .shell>.side2.cjoin{border:1.5px solid #a855f7!important;border-top:0!important;box-shadow:0 4px 14px rgba(168,85,247,.45),-2px 0 12px rgba(168,85,247,.3),2px 0 12px rgba(168,85,247,.3)!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:stretch!important}
+ html:root:root .shell>.main.cjoin{border-top:0!important}
+}
