@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v181';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v182';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -592,11 +592,30 @@ function judgeAwards(j,c){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start">
   ${AWARDS.map(([a,name])=>{const ranks=[];for(let g=1;g<=n;g++)ranks.push(awardRank(j,c,a,g));
     return`<div><h3 style="font-size:16px;margin-bottom:8px">${name}</h3><div class="scroll"><table><thead><tr><th>Group</th><th>Your rank</th></tr></thead><tbody>
-    ${ranks.map((r,i)=>{const dup=r&&ranks.filter(x=>x===r).length>1;return`<tr><td>Group ${i+1}</td><td><select data-award="${a}|${c}|${i+1}" class="rksel ${dup||(r&&r>n)?'bad':''}" aria-label="${name}, Group ${i+1}">${rankOpts(ranks,i,n)}</select></td></tr>`}).join('')}</tbody></table></div>
+    ${ranks.map((r,i)=>{const dup=r&&ranks.filter(x=>x===r).length>1;return`<tr><td>Group ${i+1}</td><td><select hidden data-award="${a}|${c}|${i+1}" class="rksel ${dup||(r&&r>n)?'bad':''}" aria-label="${name}, Group ${i+1}">${rankOpts(ranks,i,n)}</select><button type="button" class="rkbtn ${dup||(r&&r>n)?'bad':''}" aria-haspopup="listbox" aria-label="${name}, Group ${i+1} rank">${r||'\u2014'}</button></td></tr>`}).join('')}</tbody></table></div>
     <div class="hint" id="aw-${a}-${c}" style="margin-top:6px">${awardNote(ranks,n)}</div></div>`}).join('')}</div></div>`}
 /* rank dropdown: only the numbers no other group has taken yet (plus this group's own) */
 function rankOpts(ranks,i,n){const used=new Set(ranks.filter((x,k)=>x&&k!==i));let h=`<option value=""${ranks[i]?'':' selected'}>\u2014</option>`;
   for(let k=1;k<=n;k++)if(!used.has(k)||ranks[i]===k)h+=`<option value="${k}"${ranks[i]===k?' selected':''}>${k}</option>`;return h}
+/* themed rank picker (replaces the browser's own drop-down) */
+function closeRk(){const o=document.querySelector('.rkpop');if(o)o.remove()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.rkbtn');
+  if(!b){if(!(e.target.closest&&e.target.closest('.rkpop')))closeRk();return}
+  const sel=b.previousElementSibling;if(!sel||sel.tagName!=='SELECT')return;
+  const had=document.querySelector('.rkpop');closeRk();if(had&&had._for===b)return;
+  const opts=[...sel.options];
+  const p=document.createElement('div');p.className='rkpop';p._for=b;p.setAttribute('role','listbox');
+  p.innerHTML=opts.map(o=>o.value===''?`<button type="button" class="rkclr" data-v="">Clear</button>`:`<button type="button" role="option" class="rkopt${o.selected?' on':''}" data-v="${o.value}">${o.value}</button>`).join('');
+  document.body.appendChild(p);
+  const r=b.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-pw/2),innerWidth-pw-8),y=r.bottom+6;if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-6);
+  p.style.left=x+'px';p.style.top=y+'px';
+  p.addEventListener('click',ev=>{const o=ev.target.closest('button[data-v]');if(!o)return;
+    sel.innerHTML=sel.innerHTML;sel.value=o.dataset.v;sel.dispatchEvent(new Event('input',{bubbles:true}));closeRk();b.focus()})
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRk()});
+window.addEventListener('scroll',closeRk,true);window.addEventListener('resize',closeRk);
 function awardNote(ranks,n){const f=ranks.filter(Boolean);const dup=f.length!==new Set(f).size;return dup?'Two groups share a rank. Give each group its own rank.':f.length===n?'All groups ranked.':`${f.length} of ${n} groups ranked.`}
 
 /* ---- admin ---- */
@@ -1270,7 +1289,7 @@ document.addEventListener('input',e=>{
     const val=t.value===''?null:Math.round(+t.value);
     if(val===null)delete doc.ranks[g];else doc.ranks[g]=val;
     const ranks=[];for(let k=1;k<=n;k++)ranks.push(doc.ranks[k]||null);
-    document.querySelectorAll(`[data-award^="${a}|${c}|"]`).forEach((inp,i)=>{if(inp.tagName==='SELECT')inp.innerHTML=rankOpts(ranks,i,n);const r=ranks[i];inp.classList.toggle('bad',!!r&&(ranks.filter(x=>x===r).length>1||r>n||r<1))});
+    document.querySelectorAll(`[data-award^="${a}|${c}|"]`).forEach((inp,i)=>{if(inp.tagName==='SELECT'){inp.innerHTML=rankOpts(ranks,i,n);const bt=inp.nextElementSibling;if(bt){bt.textContent=ranks[i]||'\u2014';bt.classList.toggle('bad',!!ranks[i]&&(ranks.filter(x=>x===ranks[i]).length>1||ranks[i]>n))}}const r=ranks[i];inp.classList.toggle('bad',!!r&&(ranks.filter(x=>x===r).length>1||r>n||r<1))});
     const note=document.getElementById(`aw-${a}-${c}`);if(note)note.textContent=awardNote(ranks,n);
     S.pending[id]=1;queueSet('awards',id,()=>S.awards[id],id);
     setTimeout(()=>{},0);

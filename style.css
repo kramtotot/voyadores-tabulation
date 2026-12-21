@@ -862,3 +862,20 @@ td select.rksel{width:92px;text-align:center;text-align-last:center;border:1px s
 td select.rksel.bad{border-color:var(--bad);background:var(--bad-soft)}
 td select.rksel:focus{outline:2px solid #a855f7;outline-offset:1px}
 @media (max-width:900px){td select.rksel{border:1px solid var(--line)!important;background:var(--surface)!important}}
+/* v182: themed rank picker */
+td select.rksel[hidden]{display:none!important}
+td .rkbtn{min-width:76px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:8px;padding:7px 12px;font:inherit;font-family:var(--f-mono);font-size:15px;font-weight:700;cursor:pointer}
+td .rkbtn::after{content:'\25BE';font-size:11px;opacity:.6}
+td .rkbtn:hover,td .rkbtn:focus-visible{border-color:#a855f7;box-shadow:0 0 0 1.5px rgba(168,85,247,.55),0 0 12px rgba(168,85,247,.35);outline:0}
+td .rkbtn.bad{border-color:var(--bad);background:var(--bad-soft)}
+.rkpop{position:fixed;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;max-width:min(260px,calc(100vw - 16px));padding:10px;border-radius:14px;background:#fff;border:1.5px solid #a855f7;box-shadow:0 10px 30px rgba(76,42,153,.3),0 0 16px rgba(168,85,247,.35);animation:rkin .14s ease-out}
+@keyframes rkin{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+.rkpop button{min-width:40px;height:40px;border-radius:10px;border:1px solid #ddd0fb;background:#f6f1ff;color:#432a7a;font:inherit;font-family:var(--f-mono);font-size:16px;font-weight:700;cursor:pointer;padding:0 8px}
+.rkpop button:hover{background:#e9dcff;border-color:#a855f7;box-shadow:0 0 10px rgba(168,85,247,.45)}
+.rkpop button.on{background:linear-gradient(135deg,#7c4ddb,#a855f7);color:#fff;border-color:transparent}
+.rkpop .rkclr{width:100%;height:34px;font-family:inherit;font-size:13px;color:#7a1f1f;background:#fff1f1;border-color:#f6caca}
+html[data-theme="dark"] .rkpop{background:#241450;border-color:#a855f7;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(168,85,247,.5)}
+html[data-theme="dark"] .rkpop button{background:#33206b;border-color:#4d3a8f;color:#eadfff}
+html[data-theme="dark"] .rkpop button:hover{background:#43298a}
+html[data-theme="dark"] .rkpop button.on{background:linear-gradient(135deg,#7c4ddb,#a855f7);color:#fff}
+html[data-theme="dark"] .rkpop .rkclr{background:#4a1f2e;border-color:#7a2f45;color:#ffc9d3}
