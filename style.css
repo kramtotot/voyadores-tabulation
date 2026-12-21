@@ -844,3 +844,11 @@ html[data-theme="dark"] .swl{background:linear-gradient(to right,rgba(168,120,25
 @media (prefers-reduced-motion:reduce){.swrap.more .swr i{animation:none}}
 .swr,.swl{align-items:flex-start;padding-top:62px}
 .swr{padding-right:6px}.swl{padding-left:4px}
+/* v179: hint sits above the table so it never covers the criteria */
+.swr,.swl{top:-34px;bottom:auto;width:auto;padding:0;background:none!important;align-items:center;z-index:4}
+.swr{right:2px}.swl{left:2px}
+.swrap.more::after,.swrap.less::before{content:'';position:absolute;top:1px;bottom:1px;width:26px;pointer-events:none;z-index:3}
+.swrap.more::after{right:1px;border-radius:0 8px 8px 0;background:linear-gradient(to left,rgba(124,77,219,.3),rgba(124,77,219,0))}
+.swrap.less::before{left:1px;border-radius:8px 0 0 8px;background:linear-gradient(to right,rgba(124,77,219,.26),rgba(124,77,219,0))}
+html[data-theme="dark"] .swrap.more::after{background:linear-gradient(to left,rgba(168,120,255,.34),rgba(168,120,255,0))}
+html[data-theme="dark"] .swrap.less::before{background:linear-gradient(to right,rgba(168,120,255,.3),rgba(168,120,255,0))}
