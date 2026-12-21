@@ -858,3 +858,7 @@ html[data-theme="dark"] .swrap.less::before{background:linear-gradient(to right,
  html:root:root .shell>.side2.cjoin{border:1.5px solid #a855f7!important;border-top:0!important;box-shadow:0 4px 14px rgba(168,85,247,.45),-2px 0 12px rgba(168,85,247,.3),2px 0 12px rgba(168,85,247,.3)!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:stretch!important}
  html:root:root .shell>.main.cjoin{border-top:0!important}
 }
+td select.rksel{width:92px;text-align:center;text-align-last:center;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:6px;padding:7px 4px;font-family:var(--f-mono);font-size:15px;cursor:pointer}
+td select.rksel.bad{border-color:var(--bad);background:var(--bad-soft)}
+td select.rksel:focus{outline:2px solid #a855f7;outline-offset:1px}
+@media (max-width:900px){td select.rksel{border:1px solid var(--line)!important;background:var(--surface)!important}}

@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v180';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v181';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -592,8 +592,11 @@ function judgeAwards(j,c){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start">
   ${AWARDS.map(([a,name])=>{const ranks=[];for(let g=1;g<=n;g++)ranks.push(awardRank(j,c,a,g));
     return`<div><h3 style="font-size:16px;margin-bottom:8px">${name}</h3><div class="scroll"><table><thead><tr><th>Group</th><th>Your rank</th></tr></thead><tbody>
-    ${ranks.map((r,i)=>{const dup=r&&ranks.filter(x=>x===r).length>1;return`<tr><td>Group ${i+1}</td><td><input type="number" inputmode="numeric" min="1" max="${n}" step="1" value="${r||''}" data-award="${a}|${c}|${i+1}" class="${dup||(r&&r>n)?'bad':''}" aria-label="${name}, Group ${i+1}"></td></tr>`}).join('')}</tbody></table></div>
+    ${ranks.map((r,i)=>{const dup=r&&ranks.filter(x=>x===r).length>1;return`<tr><td>Group ${i+1}</td><td><select data-award="${a}|${c}|${i+1}" class="rksel ${dup||(r&&r>n)?'bad':''}" aria-label="${name}, Group ${i+1}">${rankOpts(ranks,i,n)}</select></td></tr>`}).join('')}</tbody></table></div>
     <div class="hint" id="aw-${a}-${c}" style="margin-top:6px">${awardNote(ranks,n)}</div></div>`}).join('')}</div></div>`}
+/* rank dropdown: only the numbers no other group has taken yet (plus this group's own) */
+function rankOpts(ranks,i,n){const used=new Set(ranks.filter((x,k)=>x&&k!==i));let h=`<option value=""${ranks[i]?'':' selected'}>\u2014</option>`;
+  for(let k=1;k<=n;k++)if(!used.has(k)||ranks[i]===k)h+=`<option value="${k}"${ranks[i]===k?' selected':''}>${k}</option>`;return h}
 function awardNote(ranks,n){const f=ranks.filter(Boolean);const dup=f.length!==new Set(f).size;return dup?'Two groups share a rank. Give each group its own rank.':f.length===n?'All groups ranked.':`${f.length} of ${n} groups ranked.`}
 
 /* ---- admin ---- */
@@ -1267,7 +1270,7 @@ document.addEventListener('input',e=>{
     const val=t.value===''?null:Math.round(+t.value);
     if(val===null)delete doc.ranks[g];else doc.ranks[g]=val;
     const ranks=[];for(let k=1;k<=n;k++)ranks.push(doc.ranks[k]||null);
-    document.querySelectorAll(`[data-award^="${a}|${c}|"]`).forEach((inp,i)=>{const r=ranks[i];inp.classList.toggle('bad',!!r&&(ranks.filter(x=>x===r).length>1||r>n||r<1))});
+    document.querySelectorAll(`[data-award^="${a}|${c}|"]`).forEach((inp,i)=>{if(inp.tagName==='SELECT')inp.innerHTML=rankOpts(ranks,i,n);const r=ranks[i];inp.classList.toggle('bad',!!r&&(ranks.filter(x=>x===r).length>1||r>n||r<1))});
     const note=document.getElementById(`aw-${a}-${c}`);if(note)note.textContent=awardNote(ranks,n);
     S.pending[id]=1;queueSet('awards',id,()=>S.awards[id],id);
     setTimeout(()=>{},0);
