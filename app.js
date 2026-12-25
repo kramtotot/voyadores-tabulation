@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v182';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v183';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -412,14 +412,22 @@ function placeDl(){
 
 /* glide: when another sidebar tab is picked, its highlight slides and stretches over from the previous tab instead of jumping */
 window.__sg=window.__sg||{};
+/* glide bookkeeping: a sub-tab group inside the nested sidebar is keyed by its act (only one is open at a time) and must be the same list of tabs to glide */
+function sgKey(nav,i,b){return(nav.classList.contains('subtree')?'S':i)+'|'+b.dataset.act}
+function sgSig(nav){return[...nav.querySelectorAll('button')].filter(x=>!x.classList.contains('glide')).map(x=>x.dataset.act+':'+(x.dataset.v||'')+':'+x.textContent.trim()).join('~')}
 function sideGlide(){
   const reduce=false; /* the tab glide always plays, even if the device asks for reduced motion */
-  document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{
-    const nr=nav.getBoundingClientRect();
-    nav.querySelectorAll('button[aria-current="page"]').forEach(b=>{
-      const br=b.getBoundingClientRect(),key=i+'|'+b.dataset.act;
+  const first=!window.__rendered;window.__rendered=true;
+  document.querySelectorAll('#app .side').forEach((nav,i)=>{
+    const nr=nav.getBoundingClientRect(),sig=sgSig(nav),sub=nav.classList.contains('subtree');
+    nav.querySelectorAll('button[aria-current="page"]:not(.glide)').forEach(b=>{
+      const br=b.getBoundingClientRect(),key=sgKey(nav,i,b);
       const g={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height};
-      const old=window.__sg[key];
+      let old=window.__sg[key];
+      if(old&&sub&&old.sig!==sig)old=null;
+      if(!old&&!first&&(sub||b.classList.contains('vsub'))&&b.animate&&!b.classList.contains('glide')){
+        /* nothing was highlighted here before: the pill grows in softly instead of snapping on */
+        b.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1.06)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.3,.5,1)'});return}
       if(reduce||!old||!b.animate||(Math.abs(old.t-g.t)<2&&Math.abs(old.l-g.l)<2)||Math.abs(old.t-g.t)>900||Math.abs(old.l-g.l)>1400)return;
       const gh=document.createElement('button');
       gh.className=b.className+' glide';gh.dataset.act=b.dataset.act;gh.setAttribute('aria-current','page');gh.setAttribute('aria-hidden','true');gh.tabIndex=-1;
@@ -454,9 +462,9 @@ function render(){
           window.__nohl=n.atab!=='summary'}}catch(e){}}
     else{try{localStorage.setItem('vy_nav',JSON.stringify({atab:S.atab,last:S.last,asub:S.asub,aall:S.aall,jsc:S.jsc,jsd:S.jsd,jall:S.jall}))}catch(e){}}}
   /* remember where each selected tab is shown RIGHT NOW (before the page is rebuilt) - the glide starts from there */
-  {const sg={};document.querySelectorAll('#app .side:not(.subtree)').forEach((nav,i)=>{const nr=nav.getBoundingClientRect();
-    nav.querySelectorAll('button[aria-current="page"]:not(.glide)').forEach(b=>{const br=b.getBoundingClientRect();sg[i+'|'+b.dataset.act]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height}});
-    nav.querySelectorAll('button.glide').forEach(b=>{const br=b.getBoundingClientRect();sg[i+'|'+b.dataset.act]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height}})});window.__sg=sg}
+  {const sg={};document.querySelectorAll('#app .side').forEach((nav,i)=>{const nr=nav.getBoundingClientRect(),sig=sgSig(nav);
+    nav.querySelectorAll('button[aria-current="page"]:not(.glide)').forEach(b=>{const br=b.getBoundingClientRect();sg[sgKey(nav,i,b)]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height,sig}});
+    nav.querySelectorAll('button.glide').forEach(b=>{const br=b.getBoundingClientRect();sg[sgKey(nav,i,b)]={t:br.top-nr.top+nav.scrollTop,l:br.left-nr.left+nav.scrollLeft,w:br.width,h:br.height,sig}})});window.__sg=sg}
   document.body.classList.toggle('in',!!S.session);document.documentElement.classList.toggle('hs',!!S.session);
   if(!S.session){$app.innerHTML=loginView();if(window.__placeNet)window.__placeNet();return}
   const s=S.session;
