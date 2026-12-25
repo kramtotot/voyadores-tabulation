@@ -6,7 +6,7 @@ const DANCES=[['street','Street Dance'],['pilgrims','Pilgrims Dance']];
 const DEF_AWARDS=()=>[{id:'music',n:'Best in Music'},{id:'costume',n:'Best in Costume'}];
 let AWARDS=DEF_AWARDS().map(a=>[a.id,a.n]);
 const ADMIN_EMAIL='admin@voyadores.local';   // must match the email in firestore.rules
-const APP_VERSION='v184';   // change this on every release so installed apps show the Update prompt
+const APP_VERSION='v185';   // change this on every release so installed apps show the Update prompt
 const APK_URL='';          // optional: link to an .apk you host (e.g. a GitHub release). Leave empty to hide.
 const COPY='\u00A9 2014 Zara Tabulation Team. All rights reserved.';
 const DEMO_PW='0000';   // only used in demo mode (no Firebase). Never used with Firebase.
@@ -153,14 +153,14 @@ async function installApp(){
    :and?['Tap the <b>⋮</b> menu in Chrome.','Choose <b>Install app</b> (or <b>Add to Home screen</b>).','Tap <b>Install</b>.']
    :['In Chrome or Edge, click the <b>install icon</b> at the right end of the address bar,','or open the browser menu and choose <b>Install Voyadores Festival Tabulation</b>.'];
   const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a">Download App</h2><p class="hint">Install this tabulator on your device. It opens like a normal app, works offline, and updates itself.</p><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${APK_URL?`<p><a class="btn pri" style="display:inline-block;text-decoration:none" href="${esc(APK_URL)}">Download Android APK</a></p>`:''}<div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div></div>`;
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c">Download App</h2><p class="hint">Install this tabulator on your device. It opens like a normal app, works offline, and updates itself.</p><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${APK_URL?`<p><a class="btn pri" style="display:inline-block;text-decoration:none" href="${esc(APK_URL)}">Download Android APK</a></p>`:''}<div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div></div>`;
   m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.remove()});
   document.body.appendChild(m);m.querySelector('[data-close]').focus()}
 let updShown=false;
 function showUpdate(v){
   if(updShown||ls.get('tally.deferred')===v)return;updShown=true;
   const m=document.createElement('div');m.className='modal';m.id='updbar';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a">Update available</h2><p class="hint">A new version of the tabulator (${esc(v)}) is ready.</p><div style="display:grid;gap:8px"><button class="btn pri" data-upd="go">Install</button><button class="btn" data-upd="later">Download and install later</button></div></div>`;
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c">Update available</h2><p class="hint">A new version of the tabulator (${esc(v)}) is ready.</p><div style="display:grid;gap:8px"><button class="btn pri" data-upd="go">Install</button><button class="btn" data-upd="later">Download and install later</button></div></div>`;
   m.addEventListener('click',async e=>{const k=e.target.getAttribute&&e.target.getAttribute('data-upd');
     if(k==='go'){e.target.disabled=true;e.target.textContent='Installing…';await applyUpdate()}
     else if(k==='later'){e.target.disabled=true;e.target.textContent='Downloading…';
@@ -824,7 +824,7 @@ async function doRestore(file){
   let o;try{o=JSON.parse(await file.text())}catch(e){toast('That file is not a backup');return}
   if(!o||o.app!=='voyadores-tally'||!o.data){toast('That file is not a Voyadores backup');return}
   const n=BK_COLLS.reduce((a,c)=>a+Object.keys(o.data[c]||{}).length,0);
-  if(!confirm(`Restore ${n} records from the backup made ${o.made?new Date(o.made).toLocaleString():'(date unknown)'}?\n\nRecords with the same name are overwritten.`))return;
+  if(!await askConfirm({title:'Restore this backup?',text:`${n} records from the backup made ${o.made?new Date(o.made).toLocaleString():'(date unknown)'} will be restored. Records with the same name are overwritten.`,ok:'Restore',safe:true}))return;
   for(const c of BK_COLLS)for(const [id,d] of Object.entries(o.data[c]||{}))await db.collection(c).doc(id).set(d);
   toast(`Restored ${n} records`)}
 document.addEventListener('change',async e=>{
@@ -947,7 +947,7 @@ function openJsPicker(btn){
   const key=dlKey(btn),cn=catName(S.jsc);
   const list=[['jall','Download all Judges Score Sheets (Elementary and Highschool)'],['all',`Download ${cn} Category Judges Score Sheets (all)`],['one',`Download ${cn} ${SUBN[S.jsd]} Judges Score Sheets`]];
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist">${list.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"${k==='one'?' checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c;margin-bottom:12px">Download</h2><div class="dlist">${list.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"${k==='one'?' checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok">Confirm</button></div></div>`;
   const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!m.querySelector('input:checked')};
   m.addEventListener('change',sync);
@@ -984,9 +984,19 @@ function placeGhost(){
   const an=g.el.animate([{height:g.h+'px',opacity:1,'--sm-b':(6-gap)+'px'},{height:'0px',opacity:0,'--sp-t':'0px','--sp-b':'0px','--sm-t':'0px','--sm-b':(-gap)+'px'}],{duration:520,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'});
   an.onfinish=an.oncancel=()=>g.el.remove()}
 /* plain confirmation before a direct download (e.g. the judge's Overall Final Score) */
+/* themed confirmation pop-up (used for every remove / clear / delete) */
+function askConfirm(o){return new Promise(res=>{
+  const m=document.createElement('div');m.className='modal dlpick cfm';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c;margin-bottom:8px">${esc(o.title||'Are you sure?')}</h2><p class="hint" style="margin:0 0 4px;font-size:14px">${esc(o.text||'')}</p>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" data-cf="no">Cancel</button><button class="btn ${o.safe?'pri':'bad'}" data-cf="yes">${esc(o.ok||'Remove')}</button></div></div>`;
+  const end=v=>{document.removeEventListener('keydown',kd,true);m.remove();res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();end(false)}};
+  document.addEventListener('keydown',kd,true);
+  m.addEventListener('click',e=>{const x=e.target.getAttribute&&e.target.getAttribute('data-cf');if(e.target===m||x==='no')end(false);else if(x==='yes')end(true)});
+  document.body.appendChild(m);m.querySelector('[data-cf="no"]').focus()})}
 function askDl(btn,label,run){
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">Download</h2><div class="dlist"><label class="dlall" style="cursor:default"><span>${esc(label||btn.getAttribute('title')||'Download the Overall Final Score')}</span></label></div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c;margin-bottom:12px">Download</h2><div class="dlist"><label class="dlall" style="cursor:default"><span>${esc(label||btn.getAttribute('title')||'Download the Overall Final Score')}</span></label></div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok">Confirm</button></div></div>`;
   m.addEventListener('click',e=>{const x=e.target.getAttribute&&e.target.getAttribute('data-dlx');
     if(e.target===m||x==='cancel'){m.remove();return}
@@ -1008,7 +1018,7 @@ function openDlPicker(btn){
     return true}
   const pre=null;
   const m=document.createElement('div');m.className='modal dlpick';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#432a7a;margin-bottom:12px">${esc(ch.title||'Download')}</h2><div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
+  m.innerHTML=`<div class="panel"><h2 style="font-size:20px;color:#2b211c;margin-bottom:12px">${esc(ch.title||'Download')}</h2><div class="dlist"><label class="dlall"><input type="checkbox" data-dl="all"><span>${esc(ch.all)}</span></label>${ch.items.map(([k,n])=>`<label><input type="checkbox" data-dl="${k}"><span>${esc(n)}</span></label>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-dlx="cancel">Cancel</button><button class="btn pri" data-dlx="ok" disabled>Confirm</button></div></div>`;
   const boxes=()=>[...m.querySelectorAll('input[data-dl]')],one=k=>m.querySelector(`input[data-dl="${k}"]`);
   const sync=()=>{m.querySelector('[data-dlx="ok"]').disabled=!boxes().some(b=>b.checked)};
@@ -1194,11 +1204,11 @@ document.addEventListener('click',async e=>{
     S.archive[y]=snap;S.sumYear=String(y);render();
     try{await db.collection('archive').doc(String(y)).set(snap);toast(`Results saved to ${y}`)}catch(err){console.warn(err);toast('Could not save. Try again.')}}
   else if(a==='delarchive'){
-    if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Press again to delete. This cannot be undone';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete '+v}},4000);return}
+    if(!await askConfirm({title:`Delete ${v}?`,text:'The saved year and its results will be removed. This cannot be undone.',ok:'Delete'}))return;
     delete S.archive[v];S.sumYear=null;render();
     try{await db.collection('archive').doc(String(v)).delete();toast(`${v} deleted`)}catch(err){console.warn(err)}}
   else if(a==='hdrpick'){S.hslot=+v;const fi=document.getElementById('hdrfile');if(fi)fi.click()}
-  else if(a==='hdrdel'){S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
+  else if(a==='hdrdel'){if(!await askConfirm({title:'Remove this image?',text:'The header image will be removed from the printed scoresheets.',ok:'Remove'}))return;S.hdr[+v]=null;render();try{await db.doc('config/hdr'+(+v+1)).delete()}catch(err){console.warn(err)}}
   else if(a==='download'){if(DLP)return;if(openDlPicker(t))return;if(!t.dataset.ok&&S.session&&S.session.role==='judge'&&S.cat==='final'){askDl(t);return}DLP={k:dlKey(t),p:0,st:'run'};dlPaint();try{await downloadPdf(v==='all'||v==='jall',v==='jall')}catch(err){console.warn(err)}if(DLP&&DLP.st!=='done')dlReset()}
   else if(a==='print'){const old=document.title;document.title='Voyadores Festival Tabulation - '+viewTitle();const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);window.print()}
   else if(a==='theme'){if(window.__thSwallow){window.__thSwallow=false;return}thClick()}
@@ -1219,7 +1229,7 @@ document.addEventListener('click',async e=>{
   else if(a==='logout'){S.intro='on';const wasAdmin=S.session&&S.session.role==='admin';S.session=null;ls.del('tally.session');S.msg='';unsubAll();S.scores={};S.deds={};S.awards={};if(AUTH&&wasAdmin){S.secrets={};try{await AUTH.out();await AUTH.anon();device=AUTH.uid()}catch(err){console.warn(err)}}startCommon();render()}
   else if(a==='loaddefaults'){await db.doc('config/main').set(defaultCfg());toast('Festival defaults loaded')}
   else if(a==='addjcrit'){(S.draft.jcrit[v]=S.draft.jcrit[v]||[]).push({n:'New criterion',max:5});render()}
-  else if(a==='deljcrit'){const[k,i]=v.split('|');S.draft.jcrit[k].splice(+i,1);render()}
+  else if(a==='deljcrit'){if(!await askConfirm({title:'Remove this criterion?',text:'It will be taken out of the scoresheet when you save.',ok:'Remove'}))return;const[k,i]=v.split('|');S.draft.jcrit[k].splice(+i,1);render()}
   else if(a==='makeded'){const el=document.getElementById('djn'),n=Math.max(1,Math.min(30,+(el&&el.value)||1));
     const jobs=[];for(let k=1;k<=n;k++){const id=k===1?'jd':'jd'+k;if(!S.judges[id]){jobs.push(db.collection('secrets').doc(id).set({pw:newPw()}));jobs.push(db.collection('judges').doc(id).set({n:0,ded:true,username:k===1?'Deduction':'Deduction '+k,claimedBy:null,street:true,pilgrims:true}))}}
     await Promise.all(jobs);toast(`${n} deduction judge account${n>1?'s':''} ready`);render()}
@@ -1233,9 +1243,9 @@ document.addEventListener('click',async e=>{
   else if(a==='addcrit'){S.draft.criteria[v].push({n:'New criterion',max:5});render()}
   else if(a==='adddd'){S.draft.deductions[v].push({id:'n'+Date.now().toString(36),n:'New deduction',pts:1});render()}
   else if(a==='addaward'){S.draft.awards.push({id:'a'+Date.now().toString(36),n:'New award'});render()}
-  else if(a==='delaward'){S.draft.awards.splice(+v,1);render()}
-  else if(a==='deldd'){const[k,i]=v.split('|');S.draft.deductions[k].splice(+i,1);render()}
-  else if(a==='delcrit'){const[k,i]=v.split('|');S.draft.criteria[k].splice(+i,1);render()}
+  else if(a==='delaward'){if(!await askConfirm({title:'Remove this award?',text:'It will be taken out of the scoresheet when you save.',ok:'Remove'}))return;S.draft.awards.splice(+v,1);render()}
+  else if(a==='deldd'){if(!await askConfirm({title:'Remove this deduction?',text:'It will be taken out of the scoresheet when you save.',ok:'Remove'}))return;const[k,i]=v.split('|');S.draft.deductions[k].splice(+i,1);render()}
+  else if(a==='delcrit'){if(!await askConfirm({title:'Remove this criterion?',text:'It will be taken out of the scoresheet when you save.',ok:'Remove'}))return;const[k,i]=v.split('|');S.draft.criteria[k].splice(+i,1);render()}
   else if(a==='savecfg'){
     const d=S.draft;d.weights.street=+d.weights.street||0;d.weights.pilgrims=+d.weights.pilgrims||0;
     d.jcrit=d.jcrit||{street:[],pilgrims:[]};['street','pilgrims'].forEach(k=>{d.criteria[k].forEach(c=>c.max=+c.max||0);d.deductions[k].forEach(x=>x.pts=+x.pts||0);d.jcrit[k]=(d.jcrit[k]||[]).map(x=>({n:(x.n||'').trim()||'Deduction',max:+x.max||0}))});
@@ -1246,7 +1256,7 @@ document.addEventListener('click',async e=>{
     await Promise.all(gone.map(k=>db.collection('awards').doc(k).delete()));
     await db.doc('config/main').set(d);toast('Score sheet published to judges')}
   else if(a==='clearscores'){
-    if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Press again to confirm. This cannot be undone';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Clear all scores, ranks and deductions'}},4000);return}
+    if(!await askConfirm({title:'Clear all scores?',text:'Every judge\'s scores, ranks and deductions will be erased. This cannot be undone.',ok:'Clear everything'}))return;
     for(const coll of ['scores','deductions','awards']){const snap=await db.collection(coll).get();await Promise.all(snap.docs.map(d=>db.collection(coll).doc(d.id).delete()))}
     S.scores={};S.deds={};S.awards={};toast('All scores cleared');render()}
   else if(a==='backup'){try{await doBackup()}catch(err){console.warn(err);toast('Backup failed: '+explainErr(err))}}
@@ -1271,10 +1281,10 @@ document.addEventListener('click',async e=>{
   else if(a==='confirmno'){S.confirm=null;render()}
   else if(a==='releasekeep'){await db.collection('judges').doc(v).update({claimedBy:null,claimedAt:null});toast('Released. Scores and name kept.');render()}
   else if(a==='release'){
-    if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Press again to clear';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Release & clear'}},4000);return}
+    if(!await askConfirm({title:'Release this judge?',text:'The judge\'s device is unlocked and their entered scores are cleared. This cannot be undone.',ok:'Release & clear'}))return;
     await releaseJudge(v)}
   else if(a==='deljudge'){
-    if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Confirm';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete'}},3000);return}
+    if(!await askConfirm({title:'Delete this judge?',text:'The judge account and its password are removed. This cannot be undone.',ok:'Delete'}))return;
     await db.collection('judges').doc(v).delete();await db.collection('secrets').doc(v).delete();toast('Judge deleted')}
 });
 
